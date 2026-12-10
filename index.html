@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -38,7 +39,7 @@
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col overflow-x-hidden">
 
   <!-- Top Navigation Bar -->
   <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
@@ -60,7 +61,7 @@
         </button>
       </div>
 
-      <nav class="flex items-center bg-slate-800/80 p-1 rounded-xl border border-slate-700/60">
+      <nav class="hidden md:flex items-center bg-slate-800/80 p-1 rounded-xl border border-slate-700/60">
         <button id="nav-learn" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow">
           Bài tập 6 Chương
         </button>
@@ -98,7 +99,7 @@
   </header>
 
   <!-- Main Content Area -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 md:pb-6">
 
     <!-- VIEW 1: LEARNING PATH / 6 CHAPTERS -->
     <section id="view-courses" class="space-y-6">
@@ -208,7 +209,7 @@
                 ↺ Đặt lại code
               </button>
             </div>
-            <textarea id="lesson-code-input" rows="12" spellcheck="false" class="code-editor w-full bg-slate-950/70 text-sky-300 p-4 text-sm leading-relaxed"></textarea>
+            <textarea id="lesson-code-input" rows="12" spellcheck="false" class="code-editor w-full bg-slate-950/70 text-sky-300 p-3 sm:p-4 text-base sm:text-sm leading-relaxed"></textarea>
             <div class="px-4 py-3 bg-slate-900 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
               <div class="text-xs text-slate-400">C++ Sandbox • Vô hạn lượt chạy</div>
               <div class="flex items-center gap-2">
@@ -296,7 +297,7 @@
             </div>
             <div class="flex relative min-h-[320px]">
               <div id="pg-gutter" class="select-none py-4 px-2.5 bg-slate-900/60 border-r border-slate-800/80 text-right font-mono text-xs leading-relaxed text-slate-500 min-w-[40px]">1</div>
-              <textarea id="pg-code" rows="16" spellcheck="false" class="code-editor w-full bg-slate-950 text-sky-300 p-4 text-sm leading-relaxed flex-1"></textarea>
+              <textarea id="pg-code" rows="16" spellcheck="false" class="code-editor w-full bg-slate-950 text-sky-300 p-3 sm:p-4 text-base sm:text-sm leading-relaxed flex-1"></textarea>
             </div>
           </div>
 
@@ -469,6 +470,30 @@
     </section>
 
   </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav id="mobile-nav" class="fixed bottom-0 inset-x-0 z-40 md:hidden bg-slate-900/95 backdrop-blur border-t border-slate-800 grid grid-cols-5 px-1 py-1.5">
+    <button id="mnav-learn" class="flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-semibold text-indigo-400">
+      <span class="text-base leading-none mb-0.5">📘</span>
+      <span>Bài tập</span>
+    </button>
+    <button id="mnav-theory" class="flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-semibold text-slate-400">
+      <span class="text-base leading-none mb-0.5">📖</span>
+      <span>Lý thuyết</span>
+    </button>
+    <button id="mnav-playground" class="flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-semibold text-slate-400">
+      <span class="text-base leading-none mb-0.5">💻</span>
+      <span>Code</span>
+    </button>
+    <button id="mnav-ascii" class="flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-semibold text-slate-400">
+      <span class="text-base leading-none mb-0.5">🔤</span>
+      <span>ASCII</span>
+    </button>
+    <button id="mnav-libs" class="flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-semibold text-slate-400">
+      <span class="text-base leading-none mb-0.5">📚</span>
+      <span>Thư viện</span>
+    </button>
+  </nav>
 
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-800 border border-emerald-500/40 text-white text-sm font-semibold shadow-2xl transition-all"></div>
 
@@ -1590,6 +1615,14 @@
       document.getElementById('nav-playground').className = (viewName === 'playground') ? activeCls : idleCls;
       document.getElementById('nav-ascii').className = (viewName === 'ascii') ? activeCls : idleCls;
       document.getElementById('nav-libs').className = (viewName === 'libs') ? activeCls : idleCls;
+
+      const mActive = 'flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-bold text-indigo-400 bg-indigo-500/10';
+      const mIdle = 'flex flex-col items-center justify-center py-1 rounded-lg text-[11px] font-semibold text-slate-400';
+      document.getElementById('mnav-learn').className = (viewName === 'courses' || viewName === 'lesson') ? mActive : mIdle;
+      document.getElementById('mnav-theory').className = (viewName === 'theory') ? mActive : mIdle;
+      document.getElementById('mnav-playground').className = (viewName === 'playground') ? mActive : mIdle;
+      document.getElementById('mnav-ascii').className = (viewName === 'ascii') ? mActive : mIdle;
+      document.getElementById('mnav-libs').className = (viewName === 'libs') ? mActive : mIdle;
     }
 
     function renderTracksAndLessons() {
@@ -1943,6 +1976,24 @@
     document.getElementById('nav-libs').addEventListener('click', () => {
       switchMainView('libs');
     });
+    document.getElementById('mnav-learn').addEventListener('click', () => {
+      switchMainView('courses');
+      renderTracksAndLessons();
+    });
+    document.getElementById('mnav-theory').addEventListener('click', () => {
+      renderTheory(state.activeTrackId);
+      switchMainView('theory');
+    });
+    document.getElementById('mnav-playground').addEventListener('click', () => {
+      switchMainView('playground');
+    });
+    document.getElementById('mnav-ascii').addEventListener('click', () => {
+      renderAsciiTable();
+      switchMainView('ascii');
+    });
+    document.getElementById('mnav-libs').addEventListener('click', () => {
+      switchMainView('libs');
+    });
     document.getElementById('ascii-search').addEventListener('input', renderAsciiTable);
     document.getElementById('ascii-filter').addEventListener('change', renderAsciiTable);
     document.getElementById('ascii-char-input').addEventListener('input', (e) => {
@@ -2073,3 +2124,4 @@
   </script>
 </body>
 </html>
+```
