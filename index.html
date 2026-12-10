@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeFlow C++ Cơ Bản — Giáo trình 6 Chương (No Ads &amp; ∞ Năng Lượng)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    code, pre, textarea.code-editor {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .code-editor {
+      tab-size: 2;
+      resize: none;
+    }
+    .code-editor:focus {
+      outline: none;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35); }
+      50% { box-shadow: 0 0 14px 2px rgba(16, 185, 129, 0.25); }
+    }
+    .energy-glow {
+      animation: pulseGlow 2.4s infinite;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="btn-home" class="flex items-center gap-2.5 text-left group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-lg shadow-sky-500/20 group-hover:scale-105 transition-transform">
+            C++
+          </div>
+          <div class="truncate">
+            <div class="font-bold text-white text-base sm:text-lg leading-tight flex items-center gap-2">
+              CodeFlow C++
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                No Ads
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden sm:block">C++ Cơ Bản • 6 Chương theo giáo trình</p>
+          </div>
+        </button>
+      </div>
+
+      <nav class="flex items-center bg-slate-800/80 p-1 rounded-xl border border-slate-700/60">
+        <button id="nav-learn" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow">
+          Bài tập 6 Chương
+        </button>
+        <button id="nav-theory" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
+          📖 Lý thuyết
+        </button>
+        <button id="nav-playground" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
+          💻 Code Online
+        </button>
+        <button id="nav-ascii" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
+          🔤 Bảng mã ASCII
+        </button>
+        <button id="nav-libs" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white">
+          📚 Thư viện
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div title="Năng lượng vô hạn — sai thoải mái không mất tim!" class="energy-glow flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-bold">
+          <span>⚡</span>
+          <span>∞</span>
+          <span class="hidden md:inline font-medium text-emerald-200">Năng lượng</span>
+        </div>
+        <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs sm:text-sm font-bold">
+          <span>⭐</span>
+          <span id="stat-xp">0</span>
+          <span class="hidden sm:inline text-xs font-medium">XP</span>
+        </div>
+        <div class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-orange-500/15 border border-orange-500/30 text-orange-300 text-xs sm:text-sm font-bold">
+          <span>🔥</span>
+          <span id="stat-streak">1</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- VIEW 1: LEARNING PATH / 6 CHAPTERS -->
+    <section id="view-courses" class="space-y-6">
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-sky-950 via-slate-900 to-indigo-950 border border-slate-800 p-6 sm:p-8">
+        <div class="max-w-2xl space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+            <span>🛡️ 0 Quảng cáo</span>
+            <span>•</span>
+            <span>⚡ Vô hạn năng lượng</span>
+            <span>•</span>
+            <span>📚 6 Chương chuẩn slide</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            Luyện tập C++ Cơ Bản từ Slide 1 đến 6
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Hệ thống bài tập bám sát toàn bộ kiến thức: <code class="text-sky-300">static_cast</code>, <code class="text-sky-300">iomanip</code>, cấu trúc điều khiển, hệ thống số &amp; lưu đồ, hàm tham chiếu &amp; nạp chồng, đến mảng 1D/2D và C-String.
+          </p>
+        </div>
+        <div class="mt-6 pt-5 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tiến độ C++:</span>
+            <div class="w-40 sm:w-56 h-2.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="overall-progress-bar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <span id="overall-progress-text" class="text-xs font-bold text-emerald-300">0/22 bài</span>
+          </div>
+          <button id="btn-continue-learning" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-colors shadow-lg shadow-emerald-500/20">
+            Tiếp tục học C++ →
+          </button>
+        </div>
+      </div>
+
+      <!-- 6 Chapters Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="track-tabs"></div>
+
+      <!-- Selected Chapter Lessons -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="track-heading" class="text-lg sm:text-xl font-bold text-white">Chương 1: Giới thiệu C++</h2>
+            <span id="track-badge" class="text-xs font-semibold text-slate-400">4 bài học • Không giới hạn lượt thử</span>
+          </div>
+          <button id="btn-open-chapter-theory" class="px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs sm:text-sm font-semibold transition-colors">
+            📖 Xem lý thuyết chương này
+          </button>
+        </div>
+        <div id="lessons-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: INTERACTIVE LESSON WORKSPACE -->
+    <section id="view-lesson" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3">
+        <div class="flex items-center gap-3">
+          <button id="btn-back-courses" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition-colors">
+            ← Quay lại
+          </button>
+          <div>
+            <div id="lesson-track-label" class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Chương 1</div>
+            <h2 id="lesson-title" class="text-sm sm:text-base font-bold text-white">Bài 1</h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="lesson-xp-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 text-xs font-bold">+25 XP</span>
+          <button id="btn-prev-lesson" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold disabled:opacity-40">
+            ‹ Trước
+          </button>
+          <button id="btn-next-lesson" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold disabled:opacity-40">
+            Sau ›
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Tóm tắt Slide &amp; Ví dụ</span>
+              <span id="lesson-type-pill" class="px-2 py-0.5 rounded-md bg-slate-800 text-sky-300 text-[11px] font-semibold">Code C++</span>
+            </div>
+            <div id="lesson-theory" class="text-sm text-slate-300 leading-relaxed space-y-3"></div>
+            <div class="p-3.5 rounded-xl bg-sky-950/50 border border-sky-500/30 space-y-1.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-300">🎯 Nhiệm vụ của bạn</div>
+              <p id="lesson-task" class="text-sm text-white font-medium"></p>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-slate-800">
+            <button id="btn-toggle-hint" class="text-xs font-semibold text-amber-300 hover:text-amber-200 flex items-center gap-1.5">
+              <span>💡 Xem gợi ý miễn phí (Không tốn năng lượng)</span>
+            </button>
+            <div id="lesson-hint-box" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed whitespace-pre-wrap font-mono"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div id="code-editor-panel" class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+            <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                <span class="ml-2 text-xs font-mono text-slate-400">main.cpp</span>
+              </div>
+              <button id="btn-reset-code" class="text-xs text-slate-400 hover:text-white font-medium transition-colors">
+                ↺ Đặt lại code
+              </button>
+            </div>
+            <textarea id="lesson-code-input" rows="12" spellcheck="false" class="code-editor w-full bg-slate-950/70 text-sky-300 p-4 text-sm leading-relaxed"></textarea>
+            <div class="px-4 py-3 bg-slate-900 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs text-slate-400">C++ Sandbox • Vô hạn lượt chạy</div>
+              <div class="flex items-center gap-2">
+                <button id="btn-run-code" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold transition-colors">
+                  ▶ Chạy thử
+                </button>
+                <button id="btn-submit-lesson" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold transition-colors shadow-lg shadow-emerald-500/20">
+                  ✓ Kiểm tra &amp; Nộp bài
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="quiz-panel" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-400">Chọn đáp án đúng</div>
+            <div id="quiz-options" class="space-y-2.5"></div>
+            <div class="pt-2 flex justify-end">
+              <button id="btn-submit-quiz" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold transition-colors">
+                ✓ Kiểm tra đáp án
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+            <div class="px-4 py-2 bg-slate-900/80 border-b border-slate-800 flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Kết quả Console (stdout)</span>
+              <span id="status-pill" class="text-xs font-semibold text-slate-400">Sẵn sàng</span>
+            </div>
+            <div id="lesson-console" class="p-4 font-mono text-xs sm:text-sm text-slate-300 min-h-[110px] max-h-60 overflow-y-auto whitespace-pre-wrap">Nhấn "Chạy thử" để biên dịch và chạy C++...</div>
+            <div id="lesson-feedback" class="hidden px-4 py-3 text-sm font-medium border-t"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: FULL THEORY SECTION -->
+    <section id="view-theory" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Tổng hợp kiến thức chuẩn Slide 1–6</div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Lý thuyết C++ Cơ Bản</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Đọc kỹ lý thuyết từng chương trước khi làm bài tập thực hành.</p>
+        </div>
+        <button id="btn-theory-to-practice" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-colors shadow-lg shadow-emerald-500/20">
+          Làm bài tập chương này →
+        </button>
+      </div>
+
+      <div id="theory-chapter-pills" class="flex flex-wrap gap-2"></div>
+
+      <div id="theory-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- VIEW 3: CODE ONLINE -->
+    <section id="view-playground" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-lg sm:text-xl font-bold text-white">Code Online — Trình soạn thảo C++</h2>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">Tự động đóng (), [], {}, "", ''</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Gợi ý đóng ngoặc tự động khi gõ và phát hiện, đánh dấu lỗi cú pháp theo từng dòng.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="pg-preset" class="bg-slate-800 border border-slate-700 text-white text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none">
+            <option value="ch1">Mẫu Chương 1: static_cast &amp; ++x</option>
+            <option value="ch2">Mẫu Chương 2: fixed &amp; setprecision</option>
+            <option value="ch3">Mẫu Chương 3: switch &amp; vòng lặp</option>
+            <option value="ch5">Mẫu Chương 5: Hàm tham chiếu &amp; static</option>
+            <option value="ch6">Mẫu Chương 6: Mảng 1D, Selection Sort &amp; 2D</option>
+          </select>
+          <button id="pg-run" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-colors">
+            ▶ Biên dịch &amp; Chạy
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Left: Editor with Line Numbers & Error Gutter + Diagnostics -->
+        <div class="flex flex-col gap-3">
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+            <div class="px-4 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2">
+              <span class="text-xs font-mono text-slate-400">main.cpp</span>
+              <span id="pg-lint-badge" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300">✓ Không có lỗi cú pháp</span>
+            </div>
+            <div class="flex relative min-h-[320px]">
+              <div id="pg-gutter" class="select-none py-4 px-2.5 bg-slate-900/60 border-r border-slate-800/80 text-right font-mono text-xs leading-relaxed text-slate-500 min-w-[40px]">1</div>
+              <textarea id="pg-code" rows="16" spellcheck="false" class="code-editor w-full bg-slate-950 text-sky-300 p-4 text-sm leading-relaxed flex-1"></textarea>
+            </div>
+          </div>
+
+          <!-- Diagnostics / Error List -->
+          <div id="pg-diagnostics" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Kiểm tra lỗi (Diagnostics)</div>
+            <div id="pg-diagnostics-list" class="text-xs sm:text-sm text-emerald-300 font-medium">✓ Code hợp lệ, sẵn sàng biên dịch.</div>
+          </div>
+        </div>
+
+        <!-- Right: Console Output -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
+          <div class="px-4 py-2 bg-slate-900 border-b border-slate-800 text-xs font-bold uppercase tracking-wider text-slate-400">Console Output</div>
+          <div id="pg-output" class="p-4 font-mono text-sm text-slate-200 flex-1 min-h-[360px] whitespace-pre-wrap overflow-y-auto">Nhấn "Biên dịch &amp; Chạy" để xem kết quả...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: ASCII TABLE -->
+    <section id="view-ascii" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-400">Tra cứu nhanh cho kiểu char &amp; so sánh chuỗi</div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Bảng mã ASCII chuẩn (0 – 127)</h2>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs font-mono">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300">' ' = 32</span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">'0'–'9' = 48–57</span>
+            <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-300 border border-sky-500/30">'A'–'Z' = 65–90</span>
+            <span class="px-2.5 py-1 rounded-lg bg-violet-500/15 text-violet-300 border border-violet-500/30">'a'–'z' = 97–122</span>
+          </div>
+        </div>
+
+        <!-- Quick Converter + Search/Filter -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 pt-2 border-t border-slate-800">
+          <div class="lg:col-span-5 flex flex-wrap items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <span class="text-xs font-semibold text-slate-400">Chuyển đổi nhanh:</span>
+            <input id="ascii-char-input" type="text" maxlength="1" placeholder="Ký tự (vd: A)" class="w-28 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-sky-300 font-mono focus:outline-none focus:border-sky-500" />
+            <span class="text-slate-500">⇄</span>
+            <input id="ascii-dec-input" type="number" min="0" max="127" placeholder="Mã (0-127)" class="w-28 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-emerald-300 font-mono focus:outline-none focus:border-emerald-500" />
+            <span id="ascii-conv-result" class="text-xs font-mono text-slate-300 ml-1"></span>
+          </div>
+
+          <div class="lg:col-span-7 flex flex-wrap items-center gap-2">
+            <input id="ascii-search" type="text" placeholder="Tìm mã Dec, Hex hoặc ký tự..." class="flex-1 min-w-[180px] bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-sky-500" />
+            <select id="ascii-filter" class="bg-slate-800 border border-slate-700 text-white text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none">
+              <option value="all">Tất cả (0–127)</option>
+              <option value="ctrl">Ký tự điều khiển (0–31, 127)</option>
+              <option value="digit">Chữ số ('0'–'9')</option>
+              <option value="upper">Chữ hoa ('A'–'Z')</option>
+              <option value="lower">Chữ thường ('a'–'z')</option>
+              <option value="symbol">Ký hiệu &amp; Dấu câu</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ASCII Table -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto max-h-[540px] overflow-y-auto">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 bg-slate-950 border-b border-slate-800 text-xs uppercase tracking-wider text-slate-400">
+              <tr>
+                <th class="px-4 py-3">Dec (Hệ 10)</th>
+                <th class="px-4 py-3">Hex (Hệ 16)</th>
+                <th class="px-4 py-3">Binary (8-bit)</th>
+                <th class="px-4 py-3">Ký tự (char)</th>
+                <th class="px-4 py-3">Ghi chú / Ý nghĩa</th>
+              </tr>
+            </thead>
+            <tbody id="ascii-table-body" class="divide-y divide-slate-800/70 text-sm font-mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: C++ LIBRARIES FROM PDFS -->
+    <section id="view-libs" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
+        <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Tổng hợp từ Slide 1 đến 6</div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Thư viện C++ trong giáo trình</h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Danh sách đầy đủ các file tiêu đề (header files) được nhắc tới trong 6 tài liệu PDF.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <code class="text-base font-bold text-sky-300">#include &lt;iostream&gt;</code>
+            <span class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Slide 1, 2, 5</span>
+          </div>
+          <p class="text-sm text-slate-300">Cung cấp luồng nhập xuất chuẩn và các bộ định dạng cơ bản:</p>
+          <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-300">
+            <li><code>cin</code> (<code>istream</code>), <code>cout</code> (<code>ostream</code>), <code>getline</code>.</li>
+            <li>Bộ định dạng không tham số: <code>endl</code>, <code>fixed</code>, <code>showpoint</code>, <code>left</code>, <code>right</code>, <code>flush</code>.</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <code class="text-base font-bold text-emerald-300">#include &lt;iomanip&gt;</code>
+            <span class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Slide 2</span>
+          </div>
+          <p class="text-sm text-slate-300">Cung cấp các bộ định dạng xuất có tham số (Parameterized Manipulators):</p>
+          <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-300">
+            <li><code>setprecision(n)</code>: đặt số chữ số thập phân.</li>
+            <li><code>setw(n)</code>: đặt độ rộng cột hiển thị.</li>
+            <li><code>setfill(ch)</code>: điền ký tự <code>ch</code> vào khoảng trống.</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <code class="text-base font-bold text-amber-300">#include &lt;cmath&gt;</code>
+            <span class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Slide 2, 5</span>
+          </div>
+          <p class="text-sm text-slate-300">Chứa các hàm toán học định nghĩa sẵn:</p>
+          <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-300">
+            <li><code>sqrt(x)</code>: tính căn bậc hai của <code>x</code>.</li>
+            <li><code>pow(x, y)</code>: tính lũy thừa x<sup>y</sup>.</li>
+            <li><code>floor(x)</code>: làm tròn xuống số nguyên gần nhất.</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <code class="text-base font-bold text-violet-300">#include &lt;string&gt;</code>
+            <span class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Slide 1, 2, 6</span>
+          </div>
+          <p class="text-sm text-slate-300">Hỗ trợ kiểu dữ liệu chuỗi chuẩn <code>std::string</code> trong C++:</p>
+          <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-300">
+            <li>Khai báo, gán, nối chuỗi (<code>+</code>), so sánh trực tiếp theo ASCII.</li>
+            <li>Hàm <code>getline(cin, str)</code> và <code>str.c_str()</code> (chuyển sang C-String).</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <code class="text-base font-bold text-pink-300">#include &lt;cstring&gt;</code>
+            <span class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Slide 6</span>
+          </div>
+          <p class="text-sm text-slate-300">Chứa các hàm thao tác trên C-String (mảng ký tự <code>char</code> kết thúc bằng <code>'\0'</code>):</p>
+          <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-300">
+            <li><code>strcpy(dest, src)</code>: sao chép chuỗi.</li>
+            <li><code>strcmp(s1, s2)</code>: so sánh hai C-String.</li>
+            <li><code>strlen(s)</code>: lấy độ dài chuỗi (không tính <code>'\0'</code>).</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <code class="text-base font-bold text-teal-300">#include &lt;fstream&gt;</code>
+            <span class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Slide 6</span>
+          </div>
+          <p class="text-sm text-slate-300">Hỗ trợ đọc và ghi dữ liệu với tệp tin (File I/O):</p>
+          <ul class="list-disc pl-4 space-y-1 text-xs sm:text-sm text-slate-300">
+            <li><code>ifstream</code>: luồng đọc tệp đầu vào (<code>infile.open(...)</code>).</li>
+            <li><code>ofstream</code>: luồng ghi tệp đầu ra.</li>
+          </ul>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2.5 md:col-span-2">
+          <div class="flex items-center justify-between">
+            <code class="text-base font-bold text-rose-300">#include &lt;cassert&gt;</code>
+            <span class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">Slide 3</span>
+          </div>
+          <p class="text-sm text-slate-300">Cung cấp macro <code>assert(điều_kiện)</code> dùng để kiểm tra điều kiện logic khi chạy; nếu điều kiện sai, chương trình sẽ dừng ngay lập tức để hỗ trợ gỡ lỗi.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-800 border border-emerald-500/40 text-white text-sm font-semibold shadow-2xl transition-all"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CURRICULUM DATA — 6 CHAPTERS BASED ON 1.pdf -> 6.pdf (22 LESSONS)
+    // =========================================================================
+    const TRACKS = [
+      {
+        id: 'ch1',
+        name: 'Chương 1: Nhập môn C++ (1.pdf)',
+        icon: '📘',
+        color: 'from-sky-500/20 to-blue-500/10 border-sky-500/30',
+        desc: 'Cấu trúc chương trình, biến, const, static_cast, tiền tố/hậu tố ++.',
+        lessons: [
+          {
+            id: 'c1-1',
+            title: 'Bài 1: Chu vi & Diện tích hình chữ nhật',
+            type: 'code',
+            xp: 25,
+            theory: `<p>Theo slide 3–6 (<strong>1.pdf</strong>), một chương trình C++ gồm <code class="text-sky-300">#include &lt;iostream&gt;</code>, <code class="text-sky-300">using namespace std;</code> và hàm <code class="text-sky-300">int main()</code>.</p>
+                     <pre class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-sky-300">double length = 6.0, width = 4.0;\ndouble area = length * width;\ncout &lt;&lt; "Area = " &lt;&lt; area &lt;&lt; endl;</pre>`,
+            task: 'Tính và in ra diện tích hình chữ nhật có length = 6.0 và width = 4.0 với định dạng chính xác: Area = 24',
+            hint: 'double area = length * width;\ncout << "Area = " << area << endl;',
+            starter: '#include <iostream>\nusing namespace std;\n\nint main() {\n  double length = 6.0;\n  double width = 4.0;\n  // Tính area và in "Area = 24"\n  return 0;\n}',
+            validate: (code, output) => {
+              if (output.trim() === 'Area = 24') return { ok: true, msg: 'Chính xác! Area = 24.' };
+              return { ok: false, msg: 'Kết quả cần là "Area = 24". Thử lại nhé (vô hạn năng lượng ⚡)!' };
+            }
+          },
+          {
+            id: 'c1-2',
+            title: 'Bài 2: Phép chia nguyên & static_cast',
+            type: 'code',
+            xp: 30,
+            theory: `<p>Theo slide 26 &amp; 31–32 (<strong>1.pdf</strong>): phép chia <code class="text-sky-300">15 / 2</code> giữa hai số <code>int</code> bị cắt phần thập phân (= <code>7</code>). Để ra số thực <code>7.5</code>, ta dùng <code class="text-sky-300">static_cast&lt;double&gt;(15) / 2</code>.</p>`,
+            task: 'Dùng static_cast<double>(15) / 2 để in ra chính xác 7.5',
+            hint: 'cout << static_cast<double>(15) / 2 << endl;',
+            starter: '#include <iostream>\nusing namespace std;\n\nint main() {\n  // Sửa dòng dưới để in ra 7.5 thay vì 7\n  cout << 15 / 2 << endl;\n  return 0;\n}',
+            validate: (code, output) => {
+              if (output.trim() === '7.5' && code.includes('static_cast')) return { ok: true, msg: 'Chuẩn xác! static_cast<double>(15) / 2 = 7.5.' };
+              return { ok: false, msg: 'Hãy dùng static_cast<double>(15) / 2 để có kết quả 7.5.' };
+            }
+          },
+          {
+            id: 'c1-3',
+            title: 'Bài 3: Tiền tố (++x) vs Hậu tố (x++)',
+            type: 'code',
+            xp: 30,
+            theory: `<p>Theo slide 45 (<strong>1.pdf</strong>): <code class="text-sky-300">y = ++x;</code> tăng <code>x</code> trước rồi mới gán cho <code>y</code>. Còn <code class="text-sky-300">y = x++;</code> gán giá trị cũ của <code>x</code> cho <code>y</code> rồi mới tăng <code>x</code>.</p>`,
+            task: 'Cho x = 5; hãy viết y = ++x; và in ra x và y cách nhau 1 khoảng trắng: 6 6',
+            hint: 'int y = ++x;\ncout << x << " " << y << endl;',
+            starter: '#include <iostream>\nusing namespace std;\n\nint main() {\n  int x = 5;\n  int y = x++; // Đổi thành tiền tố ++x\n  cout << x << " " << y << endl;\n  return 0;\n}',
+            validate: (code, output) => {
+              if (output.trim() === '6 6' && code.includes('++x')) return { ok: true, msg: 'Tuyệt vời! Cả x và y đều bằng 6.' };
+              return { ok: false, msg: 'Đổi x++ thành ++x để y nhận giá trị sau khi tăng (= 6).' };
+            }
+          },
+          {
+            id: 'c1-4',
+            title: 'Bài 4: Trắc nghiệm Định danh (Identifiers)',
+            type: 'quiz',
+            xp: 25,
+            theory: `<p>Theo slide 11–12 (<strong>1.pdf</strong>): tên biến (identifier) chỉ chứa chữ cái, chữ số và dấu gạch dưới <code>_</code>, không được bắt đầu bằng chữ số và không chứa khoảng trắng hay ký tự đặc biệt.</p>`,
+            task: 'Tên biến nào sau đây HỢP LỆ trong C++?',
+            hint: 'Xem bảng Illegal Identifier ở slide 12 (1.pdf).',
+            options: ['employee Salary', '2ndPlace', 'annual_sale', 'one+two'],
+            correctIndex: 2
+          }
+        ]
+      },
+      {
+        id: 'ch2',
+        name: 'Chương 2: Input/Output (2.pdf)',
+        icon: '🖥️',
+        color: 'from-teal-500/20 to-emerald-500/10 border-teal-500/30',
+        desc: 'Định dạng xuất với iomanip (fixed, setprecision, setw, setfill) & getline.',
+        lessons: [
+          {
+            id: 'c2-1',
+            title: 'Bài 1: Định dạng số thực fixed & setprecision',
+            type: 'code',
+            xp: 30,
+            theory: `<p>Theo slide 24–26 (<strong>2.pdf</strong>): <code class="text-sky-300">cout &lt;&lt; fixed &lt;&lt; setprecision(n);</code> in số thực ở dạng thập phân cố định với đúng <strong>n</strong> chữ số sau dấu phẩy (cần thư viện <code>&lt;iomanip&gt;</code>).</p>`,
+            task: 'Định dạng pi = 3.14159 với 2 chữ số thập phân để in ra: 3.14',
+            hint: 'cout << fixed << setprecision(2) << pi << endl;',
+            starter: '#include <iostream>\n#include <iomanip>\nusing namespace std;\n\nint main() {\n  double pi = 3.14159;\n  // Dùng fixed và setprecision(2) để in 3.14\n  cout << pi << endl;\n  return 0;\n}',
+            validate: (code, output) => {
+              if (output.trim() === '3.14' && code.includes('setprecision')) return { ok: true, msg: 'Chính xác! Số đã được làm tròn chuẩn 2 chữ số thập phân.' };
+              return { ok: false, msg: 'Thêm fixed << setprecision(2) vào trước pi nhé!' };
+            }
+          },
+          {
+            id: 'c2-2',
+            title: 'Bài 2: Căn độ rộng cột với setw & setfill',
+            type: 'code',
+            xp: 35,
+            theory: `<p>Theo slide 27–29 (<strong>2.pdf</strong>): <code class="text-sky-300">setw(5)</code> dành 5 cột để in (mặc định căn phải), <code class="text-sky-300">setfill('#')</code> điền ký tự <code>#</code> vào các cột trống bên trái.</p>`,
+            task: 'Dùng setfill(\'0\') và setw(4) để in số 25 thành: 0025',
+            hint: "cout << setfill('0') << setw(4) << 25 << endl;",
+            starter: "#include <iostream>\n#include <iomanip>\nusing namespace std;\n\nint main() {\n  // In số 25 với 4 ký tự, điền '0' ở bên trái\n  cout << setw(4) << 25 << endl;\n  return 0;\n}",
+            validate: (code, output) => {
+              if (output.trim() === '0025' && code.includes('setfill')) return { ok: true, msg: 'Quá chuẩn! 0025.' };
+              return { ok: false, msg: "Dùng setfill('0') << setw(4) << 25 nhé!" };
+            }
+          },
+          {
+            id: 'c2-3',
+            title: 'Bài 3: Trắc nghiệm cin >> vs getline & ignore',
+            type: 'quiz',
+            xp: 25,
+            theory: `<p>Theo slide 16 &amp; 32 (<strong>2.pdf</strong>): <code class="text-sky-300">cin &gt;&gt; str</code> dừng lại khi gặp khoảng trắng, còn <code class="text-sky-300">getline(cin, str)</code> đọc cả dòng đến ký tự xuống dòng.</p>`,
+            task: 'Nếu muốn đọc một họ tên đầy đủ có khoảng trắng (vd: "Nguyen Van A") vào biến string name, ta dùng lệnh nào?',
+            hint: 'Xem slide 32 của 2.pdf.',
+            options: ['cin >> name;', 'getline(cin, name);', 'cin.get(name);', 'cin.ignore(name);'],
+            correctIndex: 1
+          }
+        ]
+      },
+      {
+        id: 'ch3',
+        name: 'Chương 3: Điều khiển & Lặp (3.pdf)',
+        icon: '🔀',
+        color: 'from-amber-500/20 to-orange-500/10 border-amber-500/30',
+        desc: 'Toán tử quan hệ/logic, if...else, ?:, switch...case, while, for, do...while.',
+        lessons: [
+          {
+            id: 'c3-1',
+            title: 'Bài 1: Toán tử điều kiện 3 ngôi (?:)',
+            type: 'code',
+            xp: 30,
+            theory: `<p>Theo slide 35 (<strong>3.pdf</strong>): <code class="text-sky-300">max = (a &gt;= b) ? a : b;</code> là dạng rút gọn của <code>if...else</code>.</p>`,
+            task: 'Dùng toán tử ?: để gán giá trị lớn hơn giữa a = 18 và b = 27 vào biến maxVal, rồi in ra 27.',
+            hint: 'int maxVal = (a >= b) ? a : b;',
+            starter: '#include <iostream>\nusing namespace std;\n\nint main() {\n  int a = 18, b = 27;\n  int maxVal = 0; // Sửa dòng này bằng toán tử ?:\n  cout << maxVal << endl;\n  return 0;\n}',
+            validate: (code, output) => {
+              if (output.trim() === '27' && code.includes('?') && code.includes(':')) return { ok: true, msg: 'Tuyệt vời! maxVal = 27.' };
+              return { ok: false, msg: 'Sử dụng toán tử ?: để tìm giá trị lớn hơn (27).' };
+            }
+          },
+          {
+            id: 'c3-2',
+            title: 'Bài 2: Cấu trúc switch...case & break',
+            type: 'code',
+            xp: 35,
+            theory: `<p>Theo slide 37–39 (<strong>3.pdf</strong>): <code class="text-sky-300">switch (grade)</code> kiểm tra từng <code>case</code> và cần <code class="text-sky-300">break;</code> để không chạy xuyên xuống các case bên dưới.</p>`,
+            task: 'Hoàn thiện switch cho grade = \'B\' (đang thiếu break ở case \'A\' và \'B\') để chỉ in ra đúng: 3.0',
+            hint: "Thêm break; sau cout << \"3.0\" << endl;",
+            starter: "#include <iostream>\nusing namespace std;\n\nint main() {\n  char grade = 'B';\n  switch (grade) {\n    case 'A':\n      cout << \"4.0\" << endl;\n      break;\n    case 'B':\n      cout << \"3.0\" << endl;\n      // Thiếu break ở đây!\n    default:\n      cout << \"0.0\" << endl;\n  }\n  return 0;\n}",
+            validate: (code, output) => {
+              if (output.trim() === '3.0') return { ok: true, msg: 'Chuẩn xác! break đã ngăn không cho chạy xuống default.' };
+              return { ok: false, msg: 'Hiện tại chương trình đang in cả 0.0 vì thiếu break; ở case B.' };
+            }
+          },
+          {
+            id: 'c3-3',
+            title: 'Bài 3: Vòng lặp while & continue',
+            type: 'code',
+            xp: 35,
+            theory: `<p>Theo slide 41–42 &amp; 54 (<strong>3.pdf</strong>): <code class="text-sky-300">while</code> kiểm tra điều kiện trước khi lặp; <code class="text-sky-300">continue;</code> bỏ qua phần còn lại của lần lặp hiện tại.</p>`,
+            task: 'In ra chuỗi số nhảy bước 5 từ 0 đến 20 (theo slide 42): 0 5 10 15 20',
+            hint: 'while (i <= 20) { cout << i << " "; i = i + 5; }',
+            starter: '#include <iostream>\nusing namespace std;\n\nint main() {\n  int i = 0;\n  while (i <= 20) {\n    cout << i << " ";\n    // Tăng i thêm 5\n  }\n  cout << endl;\n  return 0;\n}',
+            validate: (code, output) => {
+              if (output.trim() === '0 5 10 15 20') return { ok: true, msg: 'Xuất sắc! Vòng lặp while chạy đúng chuẩn slide.' };
+              return { ok: false, msg: 'Cần tăng i = i + 5; (hoặc i += 5;) để tránh lặp vô hạn và in 0 5 10 15 20.' };
+            }
+          },
+          {
+            id: 'c3-4',
+            title: 'Bài 4: Trắc nghiệm Lỗi logic if (x = 5)',
+            type: 'quiz',
+            xp: 25,
+            theory: `<p>Theo slide 34 (<strong>3.pdf</strong>): viết <code class="text-sky-300">if (x = 5)</code> thay vì <code class="text-sky-300">if (x == 5)</code> không gây lỗi biên dịch (syntax error) vì phép gán trả về 5 (khác 0 nên luôn đúng).</p>`,
+            task: 'Viết if (x = 5) trong C++ thuộc loại lỗi nào?',
+            hint: 'Xem slide 34 & 57 của 3.pdf.',
+            options: ['Lỗi cú pháp (Syntax error)', 'Lỗi logic / ngữ nghĩa (Semantic error)', 'Lỗi tràn bộ nhớ', 'Không có lỗi gì'],
+            correctIndex: 1
+          }
+        ]
+      },
+      {
+        id: 'ch4',
+        name: 'Chương 4: Hệ thống số & Lưu đồ (4.pdf)',
+        icon: '🔢',
+        color: 'from-violet-500/20 to-purple-500/10 border-violet-500/30',
+        desc: 'Hệ nhị phân, bù 1 & bù 2, chuẩn IEEE 754 và chuyển lưu đồ thành code.',
+        lessons: [
+          {
+            id: 'c4-1',
+            title: 'Bài 1: Chuyển Lưu đồ (Flowchart) thành Code',
+            type: 'code',
+            xp: 35,
+            theory: `<p>Theo Example 3 slide 36 (<strong>4.pdf</strong>): lưu đồ bắt đầu với <code>i = 100</code>, in <code>i</code>, nếu chưa bằng 1 thì giảm <code>i = i - 1</code>. Ở đây ta thu gọn đếm ngược từ <strong>5 về 1</strong>.</p>`,
+            task: 'Viết vòng lặp đếm ngược từ 5 về 1 (mỗi số 1 dòng: 5, 4, 3, 2, 1) theo đúng logic lưu đồ.',
+            hint: 'for (int i = 5; i >= 1; i--) {\n  cout << i << endl;\n}',
+            starter: '#include <iostream>\nusing namespace std;\n\nint main() {\n  // Đếm ngược từ 5 về 1\n  for (int i = 5; i >= 1; i--) {\n    \n  }\n  return 0;\n}',
+            validate: (code, output) => {
+              const lines = output.trim().split('\n').map(s => s.trim());
+              if (lines.join(',') === '5,4,3,2,1') return { ok: true, msg: 'Chuẩn! Bạn đã chuyển lưu đồ thành code C++ chính xác.' };
+              return { ok: false, msg: 'Output cần là 5 dòng: 5, 4, 3, 2, 1.' };
+            }
+          },
+          {
+            id: 'c4-2',
+            title: 'Bài 2: Trắc nghiệm Hệ nhị phân & Bù 2',
+            type: 'quiz',
+            xp: 30,
+            theory: `<p>Theo slide 18–19 (<strong>4.pdf</strong>): số nguyên có dấu <code>n-bit</code> biểu diễn theo <strong>Bù 2 (2\'s complement)</strong> có dải giá trị từ <code>-(2^(n-1))</code> đến <code>2^(n-1) - 1</code>.</p>`,
+            task: 'Số thập phân (27)₁₀ đổi sang hệ nhị phân (slide 5 - 4.pdf) là bao nhiêu?',
+            hint: '27 = 16 + 8 + 2 + 1.',
+            options: ['11011', '10111', '11101', '11001'],
+            correctIndex: 0
+          },
+          {
+            id: 'c4-3',
+            title: 'Bài 3: Trắc nghiệm Chuẩn IEEE 754 (Single Precision)',
+            type: 'quiz',
+            xp: 30,
+            theory: `<p>Theo slide 28–30 (<strong>4.pdf</strong>): chuẩn <strong>binary32 (Single Precision)</strong> dùng 32 bit gồm 1 bit dấu (Sign), 8 bit mũ (Exponent với Bias = 127) và 23 bit phần trị (Mantissa).</p>`,
+            task: 'Với số thực 12.625 = 1.100101 × 2³ (slide 30), giá trị Stored Exponent (e + Bias) lưu trong 8 bit là bao nhiêu?',
+            hint: 'Stored Exponent = Actual Exponent (3) + Bias (127).',
+            options: ['124', '127', '130', '131'],
+            correctIndex: 2
+          }
+        ]
+      },
+      {
+        id: 'ch5',
+        name: 'Chương 5: Hàm (5.pdf)',
+        icon: '🧩',
+        color: 'from-pink-500/20 to-rose-500/10 border-pink-500/30',
+        desc: 'cmath, hàm trả về vs void, tham chiếu (&), static & nạp chồng hàm.',
+        lessons: [
+          {
+            id: 'c5-1',
+            title: 'Bài 1: Hàm có sẵn (cmath) & Hàm trả về',
+            type: 'code',
+            xp: 35,
+            theory: `<p>Theo slide 3–15 (<strong>5.pdf</strong>): thư viện <code class="text-sky-300">&lt;cmath&gt;</code> cung cấp <code>sqrt(x)</code>, <code>pow(x, y)</code>. Hàm có kiểu trả về dùng lệnh <code>return</code>.</p>`,
+            task: 'Viết hàm double calcHypot(double a, double b) trả về sqrt(pow(a, 2) + pow(b, 2)) và in calcHypot(3, 4) -> 5.',
+            hint: 'return sqrt(pow(a, 2) + pow(b, 2));',
+            starter: '#include <iostream>\n#include <cmath>\nusing namespace std;\n\ndouble calcHypot(double a, double b) {\n  // Trả về căn bậc 2 của (a^2 + b^2)\n}\n\nint main() {\n  cout << calcHypot(3, 4) << endl;\n  return 0;\n}',
+            validate: (code, output) => {
+              if (output.trim() === '5' && code.includes('sqrt')) return { ok: true, msg: 'Chính xác! Cạnh huyền của tam giác (3, 4) là 5.' };
+              return { ok: false, msg: 'Dùng return sqrt(pow(a, 2) + pow(b, 2)); nhé!' };
+            }
+          },
+          {
+            id: 'c5-2',
+            title: 'Bài 2: Tham trị vs Tham chiếu (&)',
+            type: 'code',
+            xp: 45,
+            theory: `<p>Theo slide 24–29 (<strong>5.pdf</strong>): tham số giá trị (Value) chỉ nhận bản sao, còn tham số tham chiếu (<code class="text-sky-300">int&amp;</code>) nhận địa chỉ ô nhớ nên thay đổi được biến gốc ngoài hàm.</p>`,
+            task: 'Thêm dấu & vào tham số của hàm swapNum để hoán đổi thành công a = 10, b = 20 thành: 20 10',
+            hint: 'void swapNum(int& x, int& y)',
+            starter: '#include <iostream>\nusing namespace std;\n\nvoid swapNum(int x, int y) {\n  int temp = x;\n  x = y;\n  y = temp;\n}\n\nint main() {\n  int a = 10, b = 20;\n  swapNum(a, b);\n  cout << a << " " << b << endl;\n  return 0;\n}',
+            validate: (code, output) => {
+              if (output.trim() === '20 10' && code.includes('&')) return { ok: true, msg: 'Tuyệt vời! Tham chiếu (&) đã giúp hàm thay đổi biến gốc.' };
+              return { ok: false, msg: 'Hiện tại a, b vẫn là 10 20. Hãy thêm & vào int& x, int& y!' };
+            }
+          },
+          {
+            id: 'c5-3',
+            title: 'Bài 3: Biến static & Nạp chồng hàm',
+            type: 'code',
+            xp: 45,
+            theory: `<p>Theo slide 37–41 (<strong>5.pdf</strong>): biến <code class="text-sky-300">static</code> trong hàm giữ nguyên giá trị giữa các lần gọi. Nạp chồng hàm (Overloading) cho phép nhiều hàm cùng tên nhưng khác danh sách tham số.</p>`,
+            task: 'Gọi hàm counter() 3 lần trong main() để in ra: 1 2 3',
+            hint: 'counter(); counter(); counter();',
+            starter: '#include <iostream>\nusing namespace std;\n\nvoid counter() {\n  static int c = 0;\n  c++;\n  cout << c << " ";\n}\n\nint main() {\n  // Gọi counter() 3 lần\n  counter();\n  return 0;\n}',
+            validate: (code, output) => {
+              if (output.trim() === '1 2 3') return { ok: true, msg: 'Chuẩn xác! Biến static giữ giá trị qua từng lần gọi hàm.' };
+              return { ok: false, msg: 'Hãy gọi counter() đủ 3 lần để in ra 1 2 3.' };
+            }
+          },
+          {
+            id: 'c5-4',
+            title: 'Bài 4: Trắc nghiệm Tham số mặc định',
+            type: 'quiz',
+            xp: 30,
+            theory: `<p>Theo slide 43–44 (<strong>5.pdf</strong>): các tham số có giá trị mặc định bắt buộc phải nằm ở vị trí ngoài cùng bên phải trong danh sách tham số.</p>`,
+            task: 'Khai báo hàm nào sau đây ĐÚNG quy tắc Default Parameters trong C++?',
+            hint: 'Tất cả tham số mặc định phải nằm bên phải.',
+            options: [
+              'void test(int a = 1, int b);',
+              'void test(int a, int b = 5, int c);',
+              'void test(int a, int b = 5, int c = 10);',
+              'void test(int& a = 5);'
+            ],
+            correctIndex: 2
+          }
+        ]
+      },
+      {
+        id: 'ch6',
+        name: 'Chương 6: Mảng & Chuỗi (6.pdf)',
+        icon: '📊',
+        color: 'from-emerald-500/20 to-lime-500/10 border-emerald-500/30',
+        desc: 'Mảng 1D, Exercise 1 (trung bình cộng), Selection Sort, Mảng 2D & C-String.',
+        lessons: [
+          {
+            id: 'c6-1',
+            title: 'Bài 1: Exercise 1 — Trung bình cộng mảng (6.pdf)',
+            type: 'code',
+            xp: 45,
+            theory: `<p>Theo Exercise 1 slide 54 (<strong>6.pdf</strong>): duyệt qua từng phần tử của mảng 1 chiều <code>arr[n]</code> bằng vòng lặp <code>for</code>, cộng dồn vào <code>sum</code> rồi chia cho <code>n</code> (ép kiểu <code>double</code>).</p>`,
+            task: 'Tính và in trung bình cộng của mảng a = {10, 20, 30, 40} (kết quả là 25).',
+            hint: 'for (int i = 0; i < 4; i++) { sum += a[i]; }\ncout << static_cast<double>(sum) / 4 << endl;',
+            starter: '#include <iostream>\nusing namespace std;\n\nint main() {\n  int a[4] = {10, 20, 30, 40};\n  int sum = 0;\n  // Tính tổng các phần tử và in trung bình cộng\n  cout << sum / 4 << endl;\n  return 0;\n}',
+            validate: (code, output) => {
+              if (output.trim() === '25' && code.includes('for')) return { ok: true, msg: 'Hoàn hảo! Trung bình cộng của mảng là 25.' };
+              return { ok: false, msg: 'Dùng vòng lặp for cộng a[i] vào sum rồi in sum / 4 nhé!' };
+            }
+          },
+          {
+            id: 'c6-2',
+            title: 'Bài 2: Thuật toán Selection Sort (6.pdf)',
+            type: 'code',
+            xp: 55,
+            theory: `<p>Theo slide 20–21 (<strong>6.pdf</strong>): <strong>Selection Sort</strong> tìm phần tử nhỏ nhất trong đoạn chưa sắp xếp rồi đổi chỗ với phần tử đầu đoạn đó.</p>`,
+            task: 'Hoàn thiện vòng lặp Selection Sort để sắp xếp tăng dần mảng {30, 10, 40, 20} và in ra: 10 20 30 40',
+            hint: 'if (arr[j] < arr[minIdx]) minIdx = j;',
+            starter: '#include <iostream>\nusing namespace std;\n\nint main() {\n  int arr[4] = {30, 10, 40, 20};\n  for (int i = 0; i < 3; i++) {\n    int minIdx = i;\n    for (int j = i + 1; j < 4; j++) {\n      if (arr[j] > arr[minIdx]) { // Sửa > thành < để sắp tăng dần\n        minIdx = j;\n      }\n    }\n    int tmp = arr[i]; arr[i] = arr[minIdx]; arr[minIdx] = tmp;\n  }\n  for (int i = 0; i < 4; i++) cout << arr[i] << " ";\n  return 0;\n}',
+            validate: (code, output) => {
+              if (output.trim() === '10 20 30 40') return { ok: true, msg: 'Quá đỉnh! Selection Sort sắp xếp tăng dần chuẩn xác.' };
+              return { ok: false, msg: 'Đổi arr[j] > arr[minIdx] thành arr[j] < arr[minIdx] nhé!' };
+            }
+          },
+          {
+            id: 'c6-3',
+            title: 'Bài 3: Mảng 2 chiều & Tổng theo hàng',
+            type: 'code',
+            xp: 50,
+            theory: `<p>Theo slide 32–41 (<strong>6.pdf</strong>): mảng 2 chiều <code>matrix[rows][cols]</code> lưu dạng bảng. Để tính tổng 1 hàng cố định <code>row</code>, ta cho <code>col</code> chạy từ <code>0</code> đến <code>cols - 1</code>.</p>`,
+            task: 'Tính tổng các phần tử ở hàng 1 (hàng thứ hai: {4, 5, 6}) của ma trận 2x3 và in ra: 15',
+            hint: 'int row = 1, sum = 0;\nfor (int col = 0; col < 3; col++) sum += m[row][col];',
+            starter: '#include <iostream>\nusing namespace std;\n\nint main() {\n  int m[2][3] = {{1, 2, 3}, {4, 5, 6}};\n  int row = 1;\n  int sum = 0;\n  for (int col = 0; col < 3; col++) {\n    // Cộng m[row][col] vào sum\n  }\n  cout << sum << endl;\n  return 0;\n}',
+            validate: (code, output) => {
+              if (output.trim() === '15' && code.includes('m[row][col]')) return { ok: true, msg: 'Chính xác! Tổng hàng 1 là 4 + 5 + 6 = 15.' };
+              return { ok: false, msg: 'Thêm sum += m[row][col]; bên trong vòng lặp nhé.' };
+            }
+          },
+          {
+            id: 'c6-4',
+            title: 'Bài 4: Trắc nghiệm C-String (Character Array)',
+            type: 'quiz',
+            xp: 30,
+            theory: `<p>Theo slide 22–24 (<strong>6.pdf</strong>): C-String là mảng ký tự <code>char</code> kết thúc bằng ký tự null <code class="text-sky-300">'\\0'</code>.</p>`,
+            task: 'Với khai báo char name[16]; thì chuỗi C-string dài tối đa bao nhiêu ký tự (không tính \'\\0\')?',
+            hint: 'Xem slide 23 của 6.pdf.',
+            options: ['16 ký tự', '15 ký tự', '17 ký tự', 'Không giới hạn'],
+            correctIndex: 1
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. IN-BROWSER C++ MINI-INTERPRETER (Supports 1.pdf -> 6.pdf features)
+    // =========================================================================
+    function runMiniCpp(rawCode) {
+      const outputs = [];
+      let code = rawCode
+        .replace(/\/\/.*$/gm, '')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/^\s*#include.*$/gm, '')
+        .replace(/^\s*using\s+namespace\s+std\s*;/gm, '')
+        .trim();
+
+      const functions = {};
+      const staticStore = {};
+
+      // Extract user functions (except main)
+      code = code.replace(/(?:template\s*<[^>]+>\s*)?(void|int|double|float|string|bool|char)\s+([a-zA-Z_]\w*)\s*\(([^)]*)\)\s*\{([\s\S]*?)\n\}/g, (full, ret, fnName, params, body) => {
+        if (fnName === 'main') return full;
+        const paramList = params.trim() ? params.split(',').map(p => {
+          const isRef = p.includes('&');
+          const parts = p.trim().split(/\s+/);
+          const name = parts[parts.length - 1].replace(/^[&*]+/, '');
+          return { name, isRef };
+        }) : [];
+        const key = `${fnName}#${paramList.length}`;
+        functions[key] = { name: fnName, params: paramList, body: body.trim() };
+        functions[fnName] = functions[key];
+        return '';
+      });
+
+      const mainMatch = code.match(/int\s+main\s*\([^)]*\)\s*\{([\s\S]*)\}/);
+      if (!mainMatch) {
+        return { ok: false, output: 'Lỗi biên dịch: Không tìm thấy hàm int main() { ... }' };
+      }
+      const mainBody = mainMatch[1];
+
+      function splitStatements(block) {
+        const stmts = [];
+        let cur = '';
+        let depthParen = 0;
+        let depthBrace = 0;
+        let inStr = false;
+        let strChar = '';
+        for (let i = 0; i < block.length; i++) {
+          const c = block[i];
+          if (inStr) {
+            cur += c;
+            if (c === strChar && block[i - 1] !== '\\') inStr = false;
+            continue;
+          }
+          if (c === '"' || c === "'") {
+            inStr = true;
+            strChar = c;
+            cur += c;
+            continue;
+          }
+          if (c === '(') depthParen++;
+          else if (c === ')') depthParen--;
+          else if (c === '{') depthBrace++;
+          else if (c === '}') {
+            depthBrace--;
+            cur += c;
+            if (depthBrace === 0 && depthParen === 0) {
+              stmts.push(cur.trim());
+              cur = '';
+            }
+            continue;
+          }
+          if (c === ';' && depthParen === 0 && depthBrace === 0) {
+            if (cur.trim()) stmts.push(cur.trim());
+            cur = '';
+          } else {
+            cur += c;
+          }
+        }
+        if (cur.trim()) stmts.push(cur.trim());
+        return stmts;
+      }
+
+      // Helper for C++ integer division & static_cast & cmath
+      function preprocessExpr(expr, env, refs) {
+        let e = expr.trim();
+        e = e.replace(/\bstd::/g, '');
+        e = e.replace(/static_cast\s*<\s*double\s*>\s*\(([^)]+)\)/g, 'Number($1)');
+        e = e.replace(/static_cast\s*<\s*int\s*>\s*\(([^)]+)\)/g, 'Math.trunc(Number($1))');
+        e = e.replace(/\bsqrt\(/g, 'Math.sqrt(');
+        e = e.replace(/\bpow\(/g, 'Math.pow(');
+        e = e.replace(/\bfloor\(/g, 'Math.floor(');
+        e = e.replace(/\babs\(/g, 'Math.abs(');
+        e = e.replace(/\*([a-zA-Z_]\w*)/g, (_, ptrName) => (refs[ptrName] ? refs[ptrName] : ptrName));
+        e = e.replace(/\.size\(\)/g, '.length');
+        // Handle literal integer division like 15 / 2 or 29 / 4 when both sides are integer literals
+        e = e.replace(/(?<![.\d])(\d+)\s*\/\s*(\d+)(?![.\d])/g, 'Math.trunc($1 / $2)');
+        return e;
+      }
+
+      function evalExpr(expr, env, refs, callerEnv) {
+        let e = preprocessExpr(expr, env, refs);
+        if (!e) return undefined;
+
+        // Handle ++x or x++ inside assignment expressions like y = ++x or y = x++
+        const preInc = e.match(/^\+\+([a-zA-Z_]\w*)$/);
+        if (preInc) { env[preInc[1]]++; return env[preInc[1]]; }
+        const postInc = e.match(/^([a-zA-Z_]\w*)\+\+$/);
+        if (postInc) { const old = env[postInc[1]]; env[postInc[1]]++; return old; }
+
+        // Handle int / int when both are known integer variables
+        const intDiv = e.match(/^([a-zA-Z_]\w*)\s*\/\s*(\d+|[a-zA-Z_]\w*)$/);
+        if (intDiv && env.__types && env.__types[intDiv[1]] === 'int') {
+          const left = env[intDiv[1]];
+          const right = /^\d+$/.test(intDiv[2]) ? Number(intDiv[2]) : env[intDiv[2]];
+          if (typeof right === 'number' && Number.isInteger(right)) {
+            return Math.trunc(left / right);
+          }
+        }
+
+        const fnKeys = Object.keys(functions).filter(k => !k.includes('#'));
+        const envKeys = Object.keys(env).filter(k => k !== '__types');
+        const scopeKeys = [...envKeys, ...fnKeys];
+        const scopeVals = [
+          ...envKeys.map(k => env[k]),
+          ...fnKeys.map(fnName => (...args) => execFunction(fnName, args, env))
+        ];
+        const fn = new Function(...scopeKeys, `return (${e});`);
+        return fn(...scopeVals);
+      }
+
+      function execFunction(fnName, args, callerEnv, argExprs = []) {
+        const key = `${fnName}#${args.length}`;
+        const def = functions[key] || functions[fnName];
+        if (!def) throw new Error(`Hàm ${fnName} chưa được định nghĩa`);
+        const localEnv = { __types: {} };
+        def.params.forEach((p, idx) => {
+          if (p.isRef && argExprs[idx] && callerEnv && argExprs[idx] in callerEnv) {
+            const targetName = argExprs[idx];
+            Object.defineProperty(localEnv, p.name, {
+              configurable: true,
+              enumerable: true,
+              get: () => callerEnv[targetName],
+              set: (v) => { callerEnv[targetName] = v; }
+            });
+          } else {
+            localEnv[p.name] = args[idx];
+          }
+        });
+        const res = execBlock(def.body, localEnv, {}, fnName);
+        return res.returnValue;
+      }
+
+      const ioState = { fixed: false, precision: null, width: 0, fill: ' ' };
+
+      function formatValue(val) {
+        let str;
+        if (typeof val === 'number' && ioState.fixed && ioState.precision !== null) {
+          str = val.toFixed(ioState.precision);
+        } else {
+          str = String(val);
+        }
+        if (ioState.width > 0) {
+          str = str.padStart(ioState.width, ioState.fill);
+          ioState.width = 0; // setw applies to next item only in C++
+        }
+        return str;
+      }
+
+      function execBlock(blockStr, env, refs, fnContext = 'main') {
+        if (!env.__types) env.__types = {};
+        const stmts = splitStatements(blockStr);
+
+        for (let i = 0; i < stmts.length; i++) {
+          const s = stmts[i].trim();
+          if (!s) continue;
+
+          if (s === 'break') return { broke: true };
+          if (s === 'continue') return { continued: true };
+
+          const retMatch = s.match(/^return(?:\s+([\s\S]+))?$/);
+          if (retMatch) {
+            const val = retMatch[1] ? evalExpr(retMatch[1], env, refs) : undefined;
+            return { returned: true, returnValue: val };
+          }
+
+          // Standalone function call with possible reference args: swapNum(a, b)
+          const callMatch = s.match(/^([a-zA-Z_]\w*)\(([^)]*)\)$/);
+          if (callMatch && (functions[`${callMatch[1]}#${callMatch[2].trim() ? callMatch[2].split(',').length : 0}`] || functions[callMatch[1]])) {
+            const fnName = callMatch[1];
+            const rawArgs = callMatch[2].trim() ? callMatch[2].split(',').map(a => a.trim()) : [];
+            const vals = rawArgs.map(a => evalExpr(a, env, refs));
+            execFunction(fnName, vals, env, rawArgs);
+            continue;
+          }
+
+          // switch (expr) { ... }
+          const switchMatch = s.match(/^switch\s*\(([^)]+)\)\s*\{([\s\S]*)\}$/);
+          if (switchMatch) {
+            const selVal = evalExpr(switchMatch[1], env, refs);
+            const swBody = switchMatch[2];
+            const caseRegex = /(case\s+[^:]+:|default\s*:)/g;
+            const tokens = swBody.split(caseRegex).filter(Boolean);
+            let matched = false;
+            for (let t = 0; t < tokens.length; t++) {
+              const tok = tokens[t].trim();
+              if (tok.startsWith('case ')) {
+                const caseVal = evalExpr(tok.replace(/^case\s+/, '').replace(/:$/, ''), env, refs);
+                if (caseVal === selVal) matched = true;
+              } else if (tok.startsWith('default')) {
+                matched = true;
+              } else if (matched) {
+                const r = execBlock(tok, env, refs, fnContext);
+                if (r.broke) break;
+                if (r.returned) return r;
+              }
+            }
+            continue;
+          }
+
+          // for (init; cond; step) { body }
+          const forMatch = s.match(/^for\s*\(([^;]+);([^;]+);([^)]+)\)\s*\{([\s\S]*)\}$/);
+          if (forMatch) {
+            const [, init, cond, step, body] = forMatch;
+            execBlock(init + ';', env, refs, fnContext);
+            let guard = 0;
+            while (evalExpr(cond, env, refs)) {
+              if (++guard > 5000) throw new Error('Vòng lặp vượt quá giới hạn');
+              const r = execBlock(body, env, refs, fnContext);
+              if (r.returned) return r;
+              if (r.broke) break;
+              execBlock(step + ';', env, refs, fnContext);
+            }
+            continue;
+          }
+
+          // while (cond) { body }
+          const whileMatch = s.match(/^while\s*\(([^)]+)\)\s*\{([\s\S]*)\}$/);
+          if (whileMatch) {
+            const [, cond, body] = whileMatch;
+            let guard = 0;
+            while (evalExpr(cond, env, refs)) {
+              if (++guard > 5000) throw new Error('Vòng lặp while vượt quá giới hạn');
+              const r = execBlock(body, env, refs, fnContext);
+              if (r.returned) return r;
+              if (r.broke) break;
+            }
+            continue;
+          }
+
+          // if (cond) { body } else { body2 }
+          const ifElseMatch = s.match(/^if\s*\(([^)]+)\)\s*\{([\s\S]*)\}\s*else\s*\{([\s\S]*)\}$/);
+          if (ifElseMatch) {
+            if (evalExpr(ifElseMatch[1], env, refs)) {
+              const r = execBlock(ifElseMatch[2], env, refs, fnContext);
+              if (r.returned || r.broke || r.continued) return r;
+            } else {
+              const r = execBlock(ifElseMatch[3], env, refs, fnContext);
+              if (r.returned || r.broke || r.continued) return r;
+            }
+            continue;
+          }
+
+          // if (cond) { body }
+          const ifMatch = s.match(/^if\s*\(([^)]+)\)\s*\{([\s\S]*)\}$/);
+          if (ifMatch) {
+            if (evalExpr(ifMatch[1], env, refs)) {
+              const r = execBlock(ifMatch[2], env, refs, fnContext);
+              if (r.returned || r.broke || r.continued) return r;
+            }
+            continue;
+          }
+
+          // Single-line if (cond) stmt;
+          const singleIf = s.match(/^if\s*\(([^)]+)\)\s+(.+)$/);
+          if (singleIf) {
+            if (evalExpr(singleIf[1], env, refs)) {
+              const r = execBlock(singleIf[2] + ';', env, refs, fnContext);
+              if (r.returned || r.broke || r.continued) return r;
+            }
+            continue;
+          }
+
+          // cout << ...
+          if (/^(?:std::)?cout\b/.test(s)) {
+            const parts = s.replace(/^(?:std::)?cout\s*<<\s*/, '').split(/\s*<<\s*/);
+            let line = '';
+            for (const p of parts) {
+              const t = p.trim();
+              if (t === 'endl' || t === 'std::endl') {
+                line += '\n';
+              } else if (t === 'fixed') {
+                ioState.fixed = true;
+              } else if (/^setprecision\((\d+)\)$/.test(t)) {
+                ioState.precision = Number(t.match(/\d+/)[0]);
+              } else if (/^setw\((\d+)\)$/.test(t)) {
+                ioState.width = Number(t.match(/\d+/)[0]);
+              } else if (/^setfill\(['"](.)['"]\)$/.test(t)) {
+                ioState.fill = t.match(/^setfill\(['"](.)['"]\)$/)[1];
+              } else {
+                line += formatValue(evalExpr(t, env, refs));
+              }
+            }
+            outputs.push(line);
+            continue;
+          }
+
+          // 2D array declaration: int m[2][3] = {{1,2,3},{4,5,6}};
+          const arr2dDecl = s.match(/^(?:int|double|float)\s+([a-zA-Z_]\w*)\s*\[[^\]]*\]\s*\[[^\]]*\]\s*=\s*\{([\s\S]*)\}$/);
+          if (arr2dDecl) {
+            const [, aName, rawRows] = arr2dDecl;
+            const jsonLike = '[' + rawRows.replace(/\{/g, '[').replace(/\}/g, ']') + ']';
+            env[aName] = JSON.parse(jsonLike);
+            continue;
+          }
+
+          // 1D array declaration: int a[4] = {10, 20, 30, 40};
+          const arr1dDecl = s.match(/^(?:int|double|float|string)\s+([a-zA-Z_]\w*)\s*\[[^\]]*\]\s*(?:=\s*\{([^}]*)\})?$/);
+          if (arr1dDecl) {
+            const [, aName, initList] = arr1dDecl;
+            env[aName] = initList ? initList.split(',').map(x => evalExpr(x, env, refs)) : [];
+            continue;
+          }
+
+          // Array element assignment: arr[i] = val;
+          const arrAssign = s.match(/^([a-zA-Z_]\w*)\[([^\]]+)\]\s*=\s*(.+)$/);
+          if (arrAssign) {
+            const [, aName, idxExpr, valExpr] = arrAssign;
+            env[aName][evalExpr(idxExpr, env, refs)] = evalExpr(valExpr, env, refs);
+            continue;
+          }
+
+          // static variable inside function: static int c = 0;
+          const staticDecl = s.match(/^static\s+(?:int|double|float)\s+([a-zA-Z_]\w*)(?:\s*=\s*(.+))?$/);
+          if (staticDecl) {
+            const [, vName, valExpr] = staticDecl;
+            const storeKey = `${fnContext}::${vName}`;
+            if (!(storeKey in staticStore)) {
+              staticStore[storeKey] = valExpr !== undefined ? evalExpr(valExpr, env, refs) : 0;
+            }
+            Object.defineProperty(env, vName, {
+              configurable: true,
+              enumerable: true,
+              get: () => staticStore[storeKey],
+              set: (v) => { staticStore[storeKey] = v; }
+            });
+            continue;
+          }
+
+          // Multi-variable declaration: int tmp = arr[i]; arr[i] = ... (split by ;) already handled, handle comma-sep like int a = 18, b = 27
+          const multiDecl = s.match(/^(?:const\s+)?(int|double|float|string|bool|char|auto)\s+(.+)$/);
+          if (multiDecl) {
+            const [, vType, rest] = multiDecl;
+            // Split top-level commas
+            const decls = [];
+            let cur = '', dp = 0;
+            for (const ch of rest) {
+              if (ch === '(') dp++;
+              else if (ch === ')') dp--;
+              if (ch === ',' && dp === 0) { decls.push(cur.trim()); cur = ''; }
+              else cur += ch;
+            }
+            if (cur.trim()) decls.push(cur.trim());
+
+            for (const d of decls) {
+              const m = d.match(/^([a-zA-Z_]\w*)(?:\s*=\s*(.+))?$/);
+              if (m) {
+                env.__types[m[1]] = vType;
+                env[m[1]] = m[2] !== undefined ? evalExpr(m[2], env, refs) : 0;
+              }
+            }
+            continue;
+          }
+
+          const incMatch = s.match(/^([a-zA-Z_]\w*)\+\+$/);
+          if (incMatch) { env[incMatch[1]]++; continue; }
+          const preIncMatch = s.match(/^\+\+([a-zA-Z_]\w*)$/);
+          if (preIncMatch) { env[preIncMatch[1]]++; continue; }
+          const decMatch = s.match(/^([a-zA-Z_]\w*)--$/);
+          if (decMatch) { env[decMatch[1]]--; continue; }
+
+          const compMatch = s.match(/^([a-zA-Z_]\w*)\s*(\+=|-=|\*=|\/=)\s*(.+)$/);
+          if (compMatch) {
+            const [, vName, op, valExpr] = compMatch;
+            const v = evalExpr(valExpr, env, refs);
+            if (op === '+=') env[vName] += v;
+            else if (op === '-=') env[vName] -= v;
+            else if (op === '*=') env[vName] *= v;
+            else if (op === '/=') env[vName] /= v;
+            continue;
+          }
+
+          const assignMatch = s.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+          if (assignMatch) {
+            env[assignMatch[1]] = evalExpr(assignMatch[2], env, refs);
+            continue;
+          }
+
+          evalExpr(s, env, refs);
+        }
+        return { returned: false, returnValue: undefined };
+      }
+
+      try {
+        execBlock(mainBody, {}, {}, 'main');
+        return { ok: true, output: outputs.join('') };
+      } catch (err) {
+        return { ok: false, output: 'Lỗi C++: ' + err.message };
+      }
+    }
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    const state = {
+      activeTrackId: 'ch1',
+      activeLessonId: null,
+      completedIds: new Set(),
+      xp: 0,
+      streak: 1,
+      selectedQuizIndex: null
+    };
+
+    try {
+      const saved = localStorage.getItem('codeflow_cpp_6ch_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed.completedIds)) state.completedIds = new Set(parsed.completedIds);
+        if (typeof parsed.xp === 'number') state.xp = parsed.xp;
+        if (typeof parsed.streak === 'number') state.streak = parsed.streak;
+      }
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('codeflow_cpp_6ch_v1', JSON.stringify({
+          completedIds: Array.from(state.completedIds),
+          xp: state.xp,
+          streak: state.streak
+        }));
+      } catch (e) {}
+    }
+
+    function allLessonsFlat() {
+      return TRACKS.flatMap(t => t.lessons.map(l => ({ ...l, trackId: t.id, trackName: t.name })));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('stat-xp').textContent = state.xp;
+      document.getElementById('stat-streak').textContent = state.streak;
+
+      const total = allLessonsFlat().length;
+      const done = state.completedIds.size;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('overall-progress-bar').style.width = pct + '%';
+      document.getElementById('overall-progress-text').textContent = `${done}/${total} bài`;
+    }
+
+    const THEORY_DATA = {
+      ch1: [
+        {
+          title: '1. Cấu trúc chương trình & Định danh',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li>Chương trình C++ gồm 2 phần: <strong>Chỉ thị tiền xử lý</strong> (<code>#include &lt;iostream&gt;</code>) và <strong>hàm main()</strong>.</li>
+            <li>Mọi câu lệnh kết thúc bằng dấu chấm phẩy <code>;</code>.</li>
+            <li>Ghi chú 1 dòng dùng <code>//</code>.</li>
+            <li>Ghi chú nhiều dòng dùng <code>/* ... */</code>.</li>
+            <li><strong>Định danh (Identifier):</strong> chỉ gồm chữ cái, chữ số, dấu <code>_</code>; <em>không</em> bắt đầu bằng số, không có khoảng trắng. <strong class="text-rose-300">Đặc biệt: C++ phân biệt rất rõ chữ hoa và chữ thường</strong> (<code>NUMBER</code> khác <code>number</code>).</li>
+          </ul>`
+        },
+        {
+          title: '2. Kiểu dữ liệu cơ bản & Hằng số',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li><code>int</code> (4 bytes) &amp; <code>long long</code> (8 bytes): số nguyên.</li>
+            <li><code>bool</code> (1 byte): giá trị logic <code>true</code> hoặc <code>false</code>.</li>
+            <li><code>char</code> (1 byte): 1 ký tự trong nháy đơn theo bảng mã ASCII.</li>
+            <li><code>float</code> (4 bytes) &amp; <code>double</code> (8 bytes): số thực (số thập phân).</li>
+            <li><code>string</code>: chuỗi ký tự trong nháy kép (cần <code>#include &lt;string&gt;</code>).</li>
+            <li><strong>Hằng số (<code>const</code>):</strong> giá trị cố định, không thể thay đổi khi chạy.</li>
+          </ul>`
+        },
+        {
+          title: '3. Toán tử số học, Ép kiểu & Thứ tự ưu tiên',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li><strong>Toán tử:</strong> <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code> (chia lấy dư, chỉ dùng cho số nguyên).</li>
+            <li><strong>Ép kiểu tường minh (thủ công):</strong> <code>static_cast&lt;kieu_du_lieu&gt;(gia_tri)</code> (vd: <code>static_cast&lt;double&gt;(15) / 2 = 7.5</code>).</li>
+            <li><strong>Thứ tự ưu tiên:</strong> <code>()</code> → <code>* / %</code> → <code>+ -</code> (từ trái sang phải).</li>
+          </ul>
+          <div class="mt-3 p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs sm:text-sm font-semibold">
+            ⚠️ Chú ý: Chia hai số nguyên sẽ bị cắt phần thập phân (vd: <code class="text-rose-200 font-bold">29 / 4 = 7</code>).
+          </div>`
+        },
+        {
+          title: '4. Tăng/Giảm (++, --) & Các ký tự thoát (\\)',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li><strong>Tiền tố (<code>++x</code> / <code>--x</code>):</strong> tăng / giảm 1 trước rồi mới dùng giá trị.</li>
+            <li><strong>Hậu tố (<code>x++</code> / <code>x--</code>):</strong> dùng giá trị hiện tại trước rồi mới tăng / giảm 1.</li>
+          </ul>
+          <div class="mt-3 pt-2.5 border-t border-slate-800 space-y-1.5 text-xs text-slate-300">
+            <div class="font-bold text-sky-300">Các ký tự thoát (<code>\\</code>) &amp; chức năng:</div>
+            <ul class="space-y-1.5 font-mono">
+              <li><code class="text-amber-300">\\n</code> — Xuống dòng mới (Newline)</li>
+              <li><code class="text-amber-300">\\t</code> — Dịch sang tab tiếp theo (Tab)</li>
+              <li><code class="text-amber-300">\\b</code> — Lùi con trỏ 1 ký tự (Backspace)</li>
+              <li><code class="text-amber-300">\\r</code> — Về đầu dòng hiện tại (Return)</li>
+              <li><code class="text-amber-300">\\\\</code> — In dấu gạch chéo ngược <code>\\</code></li>
+              <li><code class="text-amber-300">\\'</code> — In dấu nháy đơn <code>'</code></li>
+              <li><code class="text-amber-300">\\"</code> — In dấu nháy kép <code>"</code></li>
+            </ul>
+          </div>`
+        }
+      ],
+      ch2: [
+        {
+          title: '1. Luồng nhập xuất (I/O Streams)',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li>Luồng nhập xuất chuẩn dùng <code>cin</code> (kiểu <code>istream</code>) để nhập dữ liệu và <code>cout</code> (kiểu <code>ostream</code>) để xuất dữ liệu.</li>
+            <li><code>cin &gt;&gt; var;</code> tự động bỏ qua khoảng trắng/tab/xuống dòng khi đọc số hoặc <code>char</code>.</li>
+            <li><strong>Input Failure:</strong> nhập chữ cái vào biến <code>int/double</code> làm luồng vào trạng thái lỗi. Dùng <code>cin.clear();</code> để khôi phục.</li>
+          </ul>`
+        },
+        {
+          title: '2. Các hàm đọc ký tự & Chuỗi (get, ignore, getline)',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li><code>cin.get(ch);</code> đọc ký tự tiếp theo bao gồm cả khoảng trắng (ví dụ: nhập <code>"A B"</code>, lần 1 đọc <code>'A'</code>, lần 2 đọc <code>' '</code>).</li>
+            <li><code>cin.ignore(m, ch);</code> bỏ qua tối đa <code>m</code> ký tự hoặc dừng khi gặp <code>ch</code> (ví dụ: <code>cin.ignore(100, '\\n');</code> xóa bộ đệm dòng cũ).</li>
+            <li><code>cin.putback(ch);</code> trả ký tự vừa đọc về lại luồng (ví dụ: <code>cin.putback(ch);</code>).</li>
+            <li><code>cin.peek();</code> xem trước ký tự kế tiếp mà không lấy khỏi luồng (ví dụ: <code>char nextCh = cin.peek();</code>).</li>
+            <li><code>getline(cin, strVar);</code> đọc nguyên dòng có khoảng trắng vào biến <code>string</code> (ví dụ: <code>getline(cin, hoTen);</code> đọc cả <code>"Nguyen Van A"</code>).</li>
+          </ul>`
+        },
+        {
+          title: '3. Định dạng xuất dữ liệu (Manipulators)',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li><code>fixed</code>: xuất số thực ở dạng thập phân cố định (ví dụ: <code>cout &lt;&lt; fixed &lt;&lt; 3.14159;</code>).</li>
+            <li><code>setprecision(n)</code>: hiển thị <code>n</code> chữ số thập phân khi đi kèm <code>fixed</code> (ví dụ: <code>cout &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; 3.14159;</code> → <code>3.14</code>).</li>
+            <li><code>showpoint</code>: luôn hiển thị dấu chấm thập phân và số 0 ở đuôi (ví dụ: <code>cout &lt;&lt; showpoint &lt;&lt; 5.0;</code> → <code>5.00000</code>).</li>
+            <li><code>setw(n)</code>: đặt độ rộng cột <code>n</code> cho giá trị kế tiếp (ví dụ: <code>cout &lt;&lt; setw(5) &lt;&lt; 42;</code> → <code>"   42"</code>).</li>
+            <li><code>setfill(ch)</code>: điền ký tự <code>ch</code> vào các cột trống (ví dụ: <code>cout &lt;&lt; setfill('0') &lt;&lt; setw(4) &lt;&lt; 25;</code> → <code>"0025"</code>).</li>
+            <li><code>left</code> / <code>right</code>: căn lề trái hoặc phải (ví dụ: <code>cout &lt;&lt; left &lt;&lt; setw(5) &lt;&lt; 42;</code> → <code>"42   "</code>).</li>
+          </ul>`
+        }
+      ],
+      ch3: [
+        {
+          title: '1. Toán tử quan hệ, So sánh chuỗi & Logic',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li><strong>Toán tử quan hệ:</strong> <code>==</code> (bằng), <code>!=</code> (khác), <code>&lt;</code> (nhỏ hơn), <code>&lt;=</code> (nhỏ hơn hoặc bằng), <code>&gt;</code> (lớn hơn), <code>&gt;=</code> (lớn hơn hoặc bằng).</li>
+            <li><strong>So sánh chuỗi (<code>string</code>):</strong> so sánh lần lượt từng ký tự từ trái sang phải dựa theo mã ASCII (ví dụ: <code>"Air" &lt; "An"</code> là đúng vì <code>'i' &lt; 'n'</code>; chuỗi ngắn hơn sẽ nhỏ hơn nếu phần đầu giống nhau).</li>
+            <li><strong>Toán tử logic:</strong> <code>!</code> (phủ định NOT), <code>&amp;&amp;</code> (và AND), <code>||</code> (hoặc OR). Biểu thức đúng trả về <code>1</code>, sai trả về <code>0</code>.</li>
+            <li><strong>Đánh giá ngắn mạch (Short-circuit):</strong> <code>A || B</code> dừng ngay nếu <code>A</code> đúng; <code>A &amp;&amp; B</code> dừng ngay nếu <code>A</code> sai.</li>
+          </ul>`
+        },
+        {
+          title: '2. Rẽ nhánh: if...else, Toán tử 3 ngôi & switch',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li>Cẩn thận lỗi ngữ nghĩa <code>if (x = 5)</code> (phép gán giá trị 5, luôn đúng) thay vì <code>if (x == 5)</code> (phép so sánh bằng).</li>
+            <li><strong>Toán tử 3 ngôi (<code>?:</code>):</strong> có dạng <code>điều_kiện ? giá_trị_khi_đúng : giá_trị_khi_sai</code>. Nếu điều kiện đúng thì kết quả là giá trị thứ nhất, ngược lại kết quả là giá trị thứ hai (ví dụ: <code>max = (a &gt;= b) ? a : b;</code>).</li>
+            <li><strong>Cấu trúc <code>switch</code>:</strong> biểu thức chọn phải có kiểu nguyên (<code>int</code> hoặc <code>char</code>). Cần đặt <code>break;</code> ở cuối mỗi nhánh <code>case</code> để thoát, tránh chạy xuyên xuống nhánh dưới.</li>
+          </ul>`
+        },
+        {
+          title: '3. Vòng lặp: while, for, do...while',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li><code>for</code> và <code>while</code> kiểm tra điều kiện trước khi lặp — có thể không chạy lần nào nếu điều kiện sai ngay từ đầu.</li>
+            <li><code>do...while</code> kiểm tra điều kiện sau khi thực hiện thân vòng lặp — luôn chạy <strong>ít nhất 1 lần</strong>.</li>
+            <li><code>break;</code> thoát hẳn khỏi vòng lặp; <code>continue;</code> bỏ qua phần còn lại để sang lần lặp kế tiếp.</li>
+            <li>Tránh đặt dấu chấm phẩy <code>;</code> ngay sau <code>for (...);</code> vì sẽ tạo thành vòng lặp rỗng.</li>
+          </ul>`
+        },
+        {
+          title: '4. Cấu trúc cú pháp chuẩn trong C++',
+          body: `<div class="space-y-2 text-xs font-mono text-sky-300">
+            <pre class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">// 1. Cấu trúc if ... else\nif (dieu_kien) {\n  // khối lệnh khi đúng\n} else {\n  // khối lệnh khi sai\n}</pre>
+            <pre class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">// 2. Cấu trúc switch ... case\nswitch (bieu_thuc) {\n  case gia_tri_1: lenh_1; break;\n  default: lenh_mac_dinh;\n}</pre>
+            <pre class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">// 3. Vòng lặp for, while, do...while\nfor (int i = 0; i &lt; n; i++) { ... }\nwhile (dieu_kien) { ... }\ndo { ... } while (dieu_kien);</pre>
+          </div>`
+        }
+      ],
+      ch4: [
+        {
+          title: '1. Hệ thống số (Number Systems)',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li><strong>Hệ nhị phân (Binary - cơ số 2):</strong> gồm 2 chữ số <code>0, 1</code>.</li>
+            <li><strong>Hệ bát phân (Octal - cơ số 8):</strong> gồm các chữ số <code>0–7</code>.</li>
+            <li><strong>Hệ thập phân (Decimal - cơ số 10):</strong> gồm các chữ số <code>0–9</code>.</li>
+            <li><strong>Hệ thập lục phân (Hexadecimal - cơ số 16):</strong> gồm <code>0–9</code> và <code>A–F</code>.</li>
+            <li><strong>Đổi thập phân sang nhị phân:</strong> phần nguyên chia liên tiếp cho 2 lấy dư (đọc ngược từ dưới lên); phần thập phân nhân 2 lấy phần nguyên.</li>
+          </ul>`
+        },
+        {
+          title: '2. Số nhị phân có dấu (Bù 1 & Bù 2)',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li>Bit cao nhất bên trái (MSB): <code>0</code> là số dương, <code>1</code> là số âm.</li>
+            <li><strong>Bù 1 (1's complement):</strong> đảo tất cả các bit (0→1, 1→0), dải giá trị từ <code>-(2^(n-1)-1)</code> đến <code>2^(n-1)-1</code>.</li>
+            <li><strong>Bù 2 (2's complement):</strong> lấy Bù 1 cộng thêm 1, dải giá trị từ <code>-2^(n-1)</code> đến <code>2^(n-1)-1</code> (chỉ có một số 0 duy nhất).</li>
+          </ul>`
+        },
+        {
+          title: '3. Số dấu chấm động (IEEE 754) & Lưu đồ',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li><strong>Chuẩn dấu chấm động 32-bit (Độ chính xác đơn):</strong> gồm 1 bit dấu (0 là dương, 1 là âm), 8 bit phần mũ và 23 bit phần định trị (phần lẻ sau dấu phẩy).</li>
+            <li><strong>Công thức phần mũ lưu trữ:</strong> <code>Số mũ lưu trữ = Số mũ thực tế + Độ lệch</code> (với 8 bit, độ lệch là <code>127</code>).</li>
+            <li><strong>Ký hiệu Lưu đồ (Flowchart):</strong></li>
+            <li>Hình bầu dục (Oval): Điểm bắt đầu / kết thúc.</li>
+            <li>Hình bình hành: Nhập / Xuất dữ liệu.</li>
+            <li>Hình chữ nhật: Xử lý / Tính toán.</li>
+            <li>Hình thoi: Kiểm tra điều kiện / Rẽ nhánh.</li>
+          </ul>`
+        }
+      ],
+      ch5: [
+        {
+          title: '1. Hàm chuẩn & Hàm tự định nghĩa',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li><strong>Hàm toán học có sẵn:</strong> <code>sqrt(x)</code> (căn bậc hai), <code>pow(x, y)</code> (lũy thừa), <code>floor(x)</code> (làm tròn xuống).</li>
+            <li><strong>Value-returning function:</strong> có kiểu trả về và dùng <code>return expr;</code>. <strong>Void function:</strong> không trả về giá trị.</li>
+            <li><strong>Function Prototype:</strong> khai báo nguyên mẫu hàm phía trên <code>main()</code> nếu thân hàm viết bên dưới <code>main()</code>.</li>
+          </ul>`
+        },
+        {
+          title: '2. Tham trị (Value) vs Tham chiếu (Reference &)',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li><strong>Tham trị:</strong> tạo bản sao giá trị; thay đổi bên trong hàm không ảnh hưởng biến gốc.</li>
+            <li><strong>Tham chiếu (<code>int&amp; x</code>):</strong> truyền địa chỉ ô nhớ; thay đổi bên trong hàm làm đổi biến gốc (dùng để trả về nhiều giá trị hoặc tránh copy dữ liệu lớn).</li>
+          </ul>`
+        },
+        {
+          title: '3. Phạm vi biến, static, Overloading & Default Params',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li><strong>Scope:</strong> biến cục bộ (Local) chỉ dùng trong khối lệnh; biến toàn cục (Global) truy cập bằng <code>::tenBien</code> nếu bị trùng tên.</li>
+            <li><code>static</code> trong hàm: giữ nguyên giá trị giữa các lần gọi hàm.</li>
+            <li><strong>Nạp chồng hàm (Overloading):</strong> nhiều hàm cùng tên nhưng khác số lượng hoặc kiểu tham số.</li>
+            <li><strong>Tham số mặc định:</strong> phải đặt ở ngoài cùng bên phải danh sách tham số.</li>
+          </ul>`
+        }
+      ],
+      ch6: [
+        {
+          title: '1. Mảng 1 chiều (One-Dimensional Arrays)',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li>Cú pháp: <code>dataType arrayName[size];</code>. Chỉ số luôn bắt đầu từ <code>0</code> đến <code>size - 1</code> (C++ không tự kiểm tra vượt biên).</li>
+            <li>Khởi tạo: <code>int list[10] = {0};</code> (gán cả 10 phần tử bằng 0), <code>int a[5] = {8, 5};</code> (các phần tử còn lại bằng 0).</li>
+            <li>Không thể gán trực tiếp <code>yourList = myList;</code> mà phải dùng vòng lặp copy từng phần tử.</li>
+          </ul>`
+        },
+        {
+          title: '2. Truyền mảng vào hàm, Tìm kiếm & Sắp xếp',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li>Mảng truyền vào hàm luôn là <strong>tham chiếu</strong> (truyền địa chỉ gốc <code>list[0]</code>). Dùng <code>const int y[]</code> để ngăn hàm sửa mảng.</li>
+            <li>Hàm <strong>không thể</strong> trả về kiểu mảng.</li>
+            <li><strong>Tìm kiếm tuần tự:</strong> duyệt từ đầu đến cuối để tìm phần tử. <strong>Selection Sort:</strong> tìm phần tử nhỏ nhất ở đoạn chưa sắp xếp và đổi chỗ lên đầu đoạn.</li>
+          </ul>`
+        },
+        {
+          title: '3. C-String & Mảng 2 chiều (2D Arrays)',
+          body: `<ul class="list-disc pl-4 space-y-1.5 text-slate-300">
+            <li><strong>C-String:</strong> mảng <code>char</code> kết thúc bằng ký tự null <code>'\0'</code> (vd: <code>char name[16];</code> chứa tối đa 15 ký tự). Các hàm: <code>strcpy</code>, <code>strcmp</code>, <code>strlen</code>.</li>
+            <li><strong>Mảng 2 chiều:</strong> <code>int m[ROWS][COLS];</code> lưu theo thứ tự hàng (row order). Khi truyền vào hàm có thể bỏ trống số hàng, nhưng <strong>bắt buộc ghi số cột</strong>.</li>
+          </ul>`
+        }
+      ]
+    };
+
+    function renderTheory(trackId) {
+      if (trackId) state.activeTrackId = trackId;
+      const pillsEl = document.getElementById('theory-chapter-pills');
+      pillsEl.innerHTML = TRACKS.map(t => {
+        const active = t.id === state.activeTrackId;
+        return `<button data-th-track="${t.id}" class="th-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${active ? 'bg-sky-600 text-white border-sky-400 shadow' : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600'}">${t.icon} ${t.name}</button>`;
+      }).join('');
+
+      pillsEl.querySelectorAll('.th-pill').forEach(btn => {
+        btn.addEventListener('click', () => renderTheory(btn.dataset.thTrack));
+      });
+
+      const cards = THEORY_DATA[state.activeTrackId] || [];
+      document.getElementById('theory-cards-container').innerHTML = cards.map(c => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h3 class="text-base font-bold text-sky-300">${c.title}</h3>
+          <div class="text-sm leading-relaxed">${c.body}</div>
+        </div>
+      `).join('');
+    }
+
+    const ASCII_CTRL_NAMES = {
+      0: 'NUL (Null — kết thúc C-string \0)', 1: 'SOH', 2: 'STX', 3: 'ETX', 4: 'EOT', 5: 'ENQ', 6: 'ACK',
+      7: 'BEL (Bell \a)', 8: 'BS (Backspace \b)', 9: 'HT (Tab ngang \t)', 10: 'LF (Xuống dòng \n)',
+      11: 'VT (Tab dọc)', 12: 'FF (Sang trang)', 13: 'CR (Về đầu dòng \r)', 14: 'SO', 15: 'SI',
+      16: 'DLE', 17: 'DC1', 18: 'DC2', 19: 'DC3', 20: 'DC4', 21: 'NAK', 22: 'SYN', 23: 'ETB',
+      24: 'CAN', 25: 'EM', 26: 'SUB (EOF Ctrl+Z)', 27: 'ESC (Escape)', 28: 'FS', 29: 'GS', 30: 'RS', 31: 'US',
+      32: 'Space (Khoảng trắng)', 127: 'DEL (Delete)'
+    };
+
+    function getAsciiCategory(code) {
+      if (code < 32 || code === 127) return 'ctrl';
+      if (code >= 48 && code <= 57) return 'digit';
+      if (code >= 65 && code <= 90) return 'upper';
+      if (code >= 97 && code <= 122) return 'lower';
+      return 'symbol';
+    }
+
+    function renderAsciiTable() {
+      const q = document.getElementById('ascii-search').value.trim().toLowerCase();
+      const filter = document.getElementById('ascii-filter').value;
+      const tbody = document.getElementById('ascii-table-body');
+      const rows = [];
+
+      for (let i = 0; i <= 127; i++) {
+        const cat = getAsciiCategory(i);
+        if (filter !== 'all' && cat !== filter) continue;
+
+        const hex = '0x' + i.toString(16).toUpperCase().padStart(2, '0');
+        const bin = i.toString(2).padStart(8, '0');
+        const ch = (i < 32 || i === 127) ? (ASCII_CTRL_NAMES[i] ? ASCII_CTRL_NAMES[i].split(' ')[0] : 'CTRL') : (i === 32 ? "' '" : String.fromCharCode(i));
+        let note = ASCII_CTRL_NAMES[i] || '';
+        if (!note) {
+          if (cat === 'digit') note = `Chữ số ${ch}`;
+          else if (cat === 'upper') note = `Chữ hoa ${ch}`;
+          else if (cat === 'lower') note = `Chữ thường ${ch}`;
+          else note = 'Ký hiệu / Dấu câu';
+        }
+
+        if (q) {
+          const hay = `${i} ${hex.toLowerCase()} ${bin} ${ch.toLowerCase()} ${note.toLowerCase()}`;
+          if (!hay.includes(q)) continue;
+        }
+
+        const badgeCls = cat === 'digit' ? 'text-emerald-300' : cat === 'upper' ? 'text-sky-300' : cat === 'lower' ? 'text-violet-300' : cat === 'ctrl' ? 'text-amber-300' : 'text-slate-200';
+        const safeCh = ch.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+        rows.push(`
+          <tr class="hover:bg-slate-800/50 transition-colors">
+            <td class="px-4 py-2 text-slate-200 font-semibold">${i}</td>
+            <td class="px-4 py-2 text-slate-400">${hex}</td>
+            <td class="px-4 py-2 text-slate-400">${bin}</td>
+            <td class="px-4 py-2 font-bold ${badgeCls}">${safeCh}</td>
+            <td class="px-4 py-2 font-sans text-xs sm:text-sm text-slate-300">${note}</td>
+          </tr>
+        `);
+      }
+      tbody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="5" class="px-4 py-6 text-center font-sans text-slate-400">Không tìm thấy mã ASCII phù hợp.</td></tr>';
+    }
+
+    function switchMainView(viewName) {
+      document.getElementById('view-courses').classList.toggle('hidden', viewName !== 'courses');
+      document.getElementById('view-lesson').classList.toggle('hidden', viewName !== 'lesson');
+      document.getElementById('view-theory').classList.toggle('hidden', viewName !== 'theory');
+      document.getElementById('view-playground').classList.toggle('hidden', viewName !== 'playground');
+      document.getElementById('view-ascii').classList.toggle('hidden', viewName !== 'ascii');
+      document.getElementById('view-libs').classList.toggle('hidden', viewName !== 'libs');
+
+      const activeCls = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow';
+      const idleCls = 'px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white';
+      document.getElementById('nav-learn').className = (viewName === 'courses' || viewName === 'lesson') ? activeCls : idleCls;
+      document.getElementById('nav-theory').className = (viewName === 'theory') ? activeCls : idleCls;
+      document.getElementById('nav-playground').className = (viewName === 'playground') ? activeCls : idleCls;
+      document.getElementById('nav-ascii').className = (viewName === 'ascii') ? activeCls : idleCls;
+      document.getElementById('nav-libs').className = (viewName === 'libs') ? activeCls : idleCls;
+    }
+
+    function renderTracksAndLessons() {
+      updateHeaderStats();
+
+      const trackTabs = document.getElementById('track-tabs');
+      trackTabs.innerHTML = TRACKS.map(track => {
+        const isActive = track.id === state.activeTrackId;
+        const doneCount = track.lessons.filter(l => state.completedIds.has(l.id)).length;
+        return `
+          <button data-track="${track.id}" class="track-btn text-left p-4 rounded-2xl border transition-all bg-gradient-to-br ${track.color} ${isActive ? 'ring-2 ring-sky-400 shadow-lg' : 'opacity-80 hover:opacity-100'}">
+            <div class="flex items-center justify-between">
+              <span class="text-2xl">${track.icon}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-900/70 text-slate-200">${doneCount}/${track.lessons.length}</span>
+            </div>
+            <div class="mt-2 font-bold text-white text-sm sm:text-base">${track.name}</div>
+            <div class="text-xs text-slate-300 mt-0.5 line-clamp-2">${track.desc}</div>
+          </button>
+        `;
+      }).join('');
+
+      trackTabs.querySelectorAll('.track-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTrackId = btn.dataset.track;
+          renderTracksAndLessons();
+        });
+      });
+
+      const currentTrack = TRACKS.find(t => t.id === state.activeTrackId);
+      document.getElementById('track-heading').textContent = `${currentTrack.icon} ${currentTrack.name}`;
+      document.getElementById('track-badge').textContent = `${currentTrack.lessons.length} bài học • Không giới hạn lượt thử`;
+
+      const grid = document.getElementById('lessons-grid');
+      grid.innerHTML = currentTrack.lessons.map((lesson, idx) => {
+        const isDone = state.completedIds.has(lesson.id);
+        return `
+          <button data-lesson="${lesson.id}" class="lesson-card text-left p-5 rounded-2xl bg-slate-900 border ${isDone ? 'border-emerald-500/40' : 'border-slate-800 hover:border-sky-500/50'} transition-all group flex items-start justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md ${isDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-300'}">
+                  ${isDone ? '✓ Hoàn thành' : `Bài ${idx + 1}`}
+                </span>
+                <span class="text-xs text-slate-400">${lesson.type === 'quiz' ? 'Trắc nghiệm' : 'Thực hành C++'}</span>
+              </div>
+              <h3 class="font-bold text-white group-hover:text-sky-300 transition-colors">${lesson.title}</h3>
+              <p class="text-xs text-slate-400 line-clamp-2">${lesson.task}</p>
+            </div>
+            <div class="shrink-0 flex flex-col items-end gap-2">
+              <span class="text-xs font-bold text-amber-300">+${lesson.xp} XP</span>
+              <span class="w-8 h-8 rounded-full bg-slate-800 group-hover:bg-sky-600 flex items-center justify-center text-white text-sm transition-colors">→</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.lesson-card').forEach(card => {
+        card.addEventListener('click', () => openLesson(card.dataset.lesson));
+      });
+    }
+
+    function openLesson(lessonId) {
+      const flat = allLessonsFlat();
+      const idx = flat.findIndex(l => l.id === lessonId);
+      if (idx === -1) return;
+
+      const lesson = flat[idx];
+      state.activeLessonId = lessonId;
+      state.selectedQuizIndex = null;
+
+      switchMainView('lesson');
+
+      document.getElementById('lesson-track-label').textContent = lesson.trackName;
+      document.getElementById('lesson-title').textContent = lesson.title;
+      document.getElementById('lesson-xp-badge').textContent = `+${lesson.xp} XP`;
+      document.getElementById('lesson-type-pill').textContent = lesson.type === 'quiz' ? 'Trắc nghiệm' : 'Code C++';
+      document.getElementById('lesson-theory').innerHTML = lesson.theory;
+      document.getElementById('lesson-task').textContent = lesson.task;
+      document.getElementById('lesson-hint-box').textContent = lesson.hint;
+      document.getElementById('lesson-hint-box').classList.add('hidden');
+
+      document.getElementById('btn-prev-lesson').disabled = idx === 0;
+      document.getElementById('btn-next-lesson').disabled = idx === flat.length - 1;
+
+      const feedback = document.getElementById('lesson-feedback');
+      feedback.classList.add('hidden');
+      document.getElementById('status-pill').textContent = 'Sẵn sàng';
+      document.getElementById('status-pill').className = 'text-xs font-semibold text-slate-400';
+
+      const codePanel = document.getElementById('code-editor-panel');
+      const quizPanel = document.getElementById('quiz-panel');
+      const consoleEl = document.getElementById('lesson-console');
+
+      if (lesson.type === 'code') {
+        codePanel.classList.remove('hidden');
+        quizPanel.classList.add('hidden');
+        document.getElementById('lesson-code-input').value = lesson.starter;
+        consoleEl.textContent = 'Nhấn "Chạy thử" để biên dịch và chạy C++...';
+      } else {
+        codePanel.classList.add('hidden');
+        quizPanel.classList.remove('hidden');
+        consoleEl.textContent = 'Chọn một đáp án ở trên rồi nhấn "Kiểm tra đáp án".';
+
+        const optsEl = document.getElementById('quiz-options');
+        optsEl.innerHTML = lesson.options.map((opt, i) => `
+          <button data-qidx="${i}" class="quiz-opt w-full text-left px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-sky-500 text-sm text-slate-200 font-medium transition-all flex items-center gap-3">
+            <span class="w-6 h-6 rounded-full border border-slate-600 flex items-center justify-center text-xs font-bold text-slate-400">${String.fromCharCode(65 + i)}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('');
+
+        optsEl.querySelectorAll('.quiz-opt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.selectedQuizIndex = Number(btn.dataset.qidx);
+            optsEl.querySelectorAll('.quiz-opt').forEach(b => {
+              b.classList.remove('border-sky-500', 'bg-sky-950/60', 'text-white');
+              b.classList.add('border-slate-800', 'bg-slate-950', 'text-slate-200');
+            });
+            btn.classList.remove('border-slate-800', 'bg-slate-950', 'text-slate-200');
+            btn.classList.add('border-sky-500', 'bg-sky-950/60', 'text-white');
+          });
+        });
+      }
+    }
+
+    function executeCurrentLesson(isSubmit) {
+      const flat = allLessonsFlat();
+      const lesson = flat.find(l => l.id === state.activeLessonId);
+      if (!lesson) return;
+
+      const consoleEl = document.getElementById('lesson-console');
+      const feedback = document.getElementById('lesson-feedback');
+      const statusPill = document.getElementById('status-pill');
+
+      if (lesson.type === 'code') {
+        const code = document.getElementById('lesson-code-input').value;
+        const result = runMiniCpp(code);
+        consoleEl.textContent = result.output || '(Chương trình chạy xong — không có output)';
+
+        if (!isSubmit) {
+          statusPill.textContent = result.ok ? 'Biên dịch & chạy xong' : 'Lỗi biên dịch';
+          statusPill.className = result.ok ? 'text-xs font-semibold text-sky-300' : 'text-xs font-semibold text-rose-400';
+          feedback.classList.add('hidden');
+          return;
+        }
+
+        const check = result.ok
+          ? lesson.validate(code, result.output)
+          : { ok: false, msg: result.output + ' — Sửa lại và thử lại nhé (Vô hạn năng lượng ⚡)!' };
+
+        showLessonFeedback(check.ok, check.msg, lesson);
+      } else {
+        if (state.selectedQuizIndex === null) {
+          showToast('Vui lòng chọn một đáp án trước nhé!');
+          return;
+        }
+        const ok = state.selectedQuizIndex === lesson.correctIndex;
+        const msg = ok
+          ? 'Chính xác! Bạn nắm kiến thức trong slide rất chắc.'
+          : 'Chưa đúng rồi! Hãy xem lại gợi ý và chọn lại — không mất năng lượng đâu ⚡.';
+        showLessonFeedback(ok, msg, lesson);
+      }
+    }
+
+    function showLessonFeedback(ok, msg, lesson) {
+      const feedback = document.getElementById('lesson-feedback');
+      const statusPill = document.getElementById('status-pill');
+      feedback.classList.remove('hidden');
+
+      if (ok) {
+        statusPill.textContent = 'Đạt yêu cầu ✓';
+        statusPill.className = 'text-xs font-bold text-emerald-400';
+        feedback.className = 'px-4 py-3 text-sm font-semibold border-t border-emerald-500/30 bg-emerald-500/15 text-emerald-300';
+        feedback.textContent = '🎉 ' + msg;
+
+        if (!state.completedIds.has(lesson.id)) {
+          state.completedIds.add(lesson.id);
+          state.xp += lesson.xp;
+          saveState();
+          updateHeaderStats();
+          showToast(`+${lesson.xp} XP! Hoàn thành ${lesson.title}`);
+        }
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 55, spread: 60, origin: { y: 0.7 } });
+        }
+      } else {
+        statusPill.textContent = 'Chưa đạt';
+        statusPill.className = 'text-xs font-bold text-amber-400';
+        feedback.className = 'px-4 py-3 text-sm font-medium border-t border-amber-500/30 bg-amber-500/10 text-amber-200';
+        feedback.textContent = '⚡ ' + msg;
+      }
+    }
+
+    // =========================================================================
+    // 4. PLAYGROUND PRESETS (MATCHING 6 CHAPTERS)
+    // =========================================================================
+    const PG_PRESETS = {
+      ch1: `#include <iostream>\nusing namespace std;\n\nint main() {\n  int x = 5;\n  int y = ++x;\n  cout << "x = " << x << ", y = " << y << endl;\n  cout << "15 / 2 = " << 15 / 2 << endl;\n  cout << "static_cast<double>(15) / 2 = " << static_cast<double>(15) / 2 << endl;\n  return 0;\n}`,
+      ch2: `#include <iostream>\n#include <iomanip>\nusing namespace std;\n\nint main() {\n  double price = 12.3456;\n  cout << fixed << setprecision(2) << price << endl;\n  cout << setfill('#') << setw(8) << 2026 << endl;\n  return 0;\n}`,
+      ch3: `#include <iostream>\nusing namespace std;\n\nint main() {\n  for (int i = 0; i <= 20; i += 5) {\n    cout << i << " ";\n  }\n  cout << endl;\n  return 0;\n}`,
+      ch5: `#include <iostream>\nusing namespace std;\n\nvoid swapNum(int& a, int& b) {\n  int tmp = a; a = b; b = tmp;\n}\n\nint main() {\n  int x = 10, y = 99;\n  swapNum(x, y);\n  cout << x << " " << y << endl;\n  return 0;\n}`,
+      ch6: `#include <iostream>\nusing namespace std;\n\nint main() {\n  int m[2][3] = {{1, 2, 3}, {4, 5, 6}};\n  for (int r = 0; r < 2; r++) {\n    int sum = 0;\n    for (int c = 0; c < 3; c++) sum += m[r][c];\n    cout << "Tong hang " << r << " = " << sum << endl;\n  }\n  return 0;\n}`
+    };
+
+    function lintCppCode(code) {
+      const issues = [];
+      const lines = code.replace(/\r\n/g, '\n').split('\n');
+      const stack = [];
+      const pairs = { '(': ')', '[': ']', '{': '}' };
+      const closing = { ')': '(', ']': '[', '}': '{' };
+
+      let inBlockComment = false;
+      for (let idx = 0; idx < lines.length; idx++) {
+        const lineNum = idx + 1;
+        const raw = lines[idx];
+        let inStr = false;
+        let strChar = '';
+
+        for (let i = 0; i < raw.length; i++) {
+          const ch = raw[i];
+          const next = raw[i + 1];
+          if (inBlockComment) {
+            if (ch === '*' && next === '/') { inBlockComment = false; i++; }
+            continue;
+          }
+          if (!inStr && ch === '/' && next === '/') break;
+          if (!inStr && ch === '/' && next === '*') { inBlockComment = true; i++; continue; }
+
+          if (inStr) {
+            if (ch === strChar && raw[i - 1] !== '\\') inStr = false;
+            continue;
+          }
+          if (ch === '"' || ch === "'") {
+            inStr = true;
+            strChar = ch;
+            continue;
+          }
+          if (pairs[ch]) {
+            stack.push({ ch, line: lineNum });
+          } else if (closing[ch]) {
+            if (stack.length === 0 || stack[stack.length - 1].ch !== closing[ch]) {
+              issues.push({ line: lineNum, type: 'error', msg: `Dòng ${lineNum}: Dấu đóng ngoặc '${ch}' bị thừa hoặc không khớp.` });
+            } else {
+              stack.pop();
+            }
+          }
+        }
+
+        if (inStr) {
+          issues.push({ line: lineNum, type: 'error', msg: `Dòng ${lineNum}: Thiếu dấu đóng nháy ${strChar}.` });
+        }
+
+        // Check common C++ statement errors (missing semicolon, if (x = 5), for(...);)
+        const trimmed = raw.replace(/\/\/.*$/, '').trim();
+        if (trimmed && !trimmed.startsWith('#') && !trimmed.startsWith('/*') && !trimmed.startsWith('*')) {
+          if (/\bif\s*\([^=!<>&|]+=[^=][^)]*\)/.test(trimmed)) {
+            issues.push({ line: lineNum, type: 'warn', msg: `Dòng ${lineNum}: Cảnh báo logic — bạn dùng '=' (gán) thay vì '==' (so sánh) trong if.` });
+          }
+          if (/^for\s*\([^)]*\)\s*;/.test(trimmed)) {
+            issues.push({ line: lineNum, type: 'warn', msg: `Dòng ${lineNum}: Cảnh báo — dấu ';' sau for(...) tạo vòng lặp rỗng.` });
+          }
+          const needsSemi = !trimmed.endsWith(';') && !trimmed.endsWith('{') && !trimmed.endsWith('}') && !trimmed.endsWith(':')
+            && !/^(if|else|for|while|switch|do|template)\b/.test(trimmed)
+            && !/^(int|double|float|void|char|bool|string)\s+[a-zA-Z_]\w*\s*\([^)]*\)\s*$/.test(trimmed);
+          if (needsSemi) {
+            issues.push({ line: lineNum, type: 'error', msg: `Dòng ${lineNum}: Có thể thiếu dấu chấm phẩy ';' ở cuối câu lệnh.` });
+          }
+        }
+      }
+
+      stack.forEach(item => {
+        issues.push({ line: item.line, type: 'error', msg: `Dòng ${item.line}: Dấu mở ngoặc '${item.ch}' chưa được đóng bằng '${pairs[item.ch]}'.` });
+      });
+
+      if (!/int\s+main\s*\(/.test(code)) {
+        issues.push({ line: 1, type: 'error', msg: `Thiếu hàm chính int main() { ... }.` });
+      }
+      return issues;
+    }
+
+    function updatePgDiagnostics() {
+      const code = document.getElementById('pg-code').value;
+      const lines = code.replace(/\r\n/g, '\n').split('\n');
+      const issues = lintCppCode(code);
+      const errorLines = new Set(issues.map(it => it.line));
+
+      // Update gutter with line numbers & error markers
+      const gutterEl = document.getElementById('pg-gutter');
+      gutterEl.innerHTML = lines.map((_, idx) => {
+        const ln = idx + 1;
+        const hasErr = errorLines.has(ln);
+        return `<div class="${hasErr ? 'bg-rose-500/25 text-rose-300 font-bold rounded px-1 -mx-1' : ''}">${hasErr ? '!' + ln : ln}</div>`;
+      }).join('');
+
+      const badgeEl = document.getElementById('pg-lint-badge');
+      const listEl = document.getElementById('pg-diagnostics-list');
+      if (issues.length === 0) {
+        badgeEl.textContent = '✓ Không có lỗi cú pháp';
+        badgeEl.className = 'text-xs font-semibold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300';
+        listEl.className = 'text-xs sm:text-sm text-emerald-300 font-medium';
+        listEl.textContent = '✓ Code hợp lệ, sẵn sàng biên dịch.';
+      } else {
+        badgeEl.textContent = `⚠ Phát hiện ${issues.length} lỗi/cảnh báo`;
+        badgeEl.className = 'text-xs font-semibold px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300';
+        listEl.className = 'space-y-1.5 text-xs sm:text-sm';
+        listEl.innerHTML = issues.map(it => `
+          <div class="px-2.5 py-1.5 rounded-lg ${it.type === 'warn' ? 'bg-amber-500/10 text-amber-200 border border-amber-500/20' : 'bg-rose-500/15 text-rose-200 border border-rose-500/25'}">
+            ${it.msg}
+          </div>
+        `).join('');
+      }
+    }
+
+    function runPlayground() {
+      updatePgDiagnostics();
+      const code = document.getElementById('pg-code').value;
+      const outEl = document.getElementById('pg-output');
+      const res = runMiniCpp(code);
+      outEl.textContent = res.output || '(Chạy xong — không có output)';
+    }
+
+    // =========================================================================
+    // 5. EVENT LISTENERS & INIT
+    // =========================================================================
+    document.getElementById('btn-home').addEventListener('click', () => {
+      switchMainView('courses');
+      renderTracksAndLessons();
+    });
+    document.getElementById('nav-learn').addEventListener('click', () => {
+      switchMainView('courses');
+      renderTracksAndLessons();
+    });
+    document.getElementById('nav-theory').addEventListener('click', () => {
+      renderTheory(state.activeTrackId);
+      switchMainView('theory');
+    });
+    document.getElementById('btn-open-chapter-theory').addEventListener('click', () => {
+      renderTheory(state.activeTrackId);
+      switchMainView('theory');
+    });
+    document.getElementById('btn-theory-to-practice').addEventListener('click', () => {
+      switchMainView('courses');
+      renderTracksAndLessons();
+    });
+    document.getElementById('nav-playground').addEventListener('click', () => {
+      switchMainView('playground');
+    });
+    document.getElementById('nav-ascii').addEventListener('click', () => {
+      renderAsciiTable();
+      switchMainView('ascii');
+    });
+    document.getElementById('nav-libs').addEventListener('click', () => {
+      switchMainView('libs');
+    });
+    document.getElementById('ascii-search').addEventListener('input', renderAsciiTable);
+    document.getElementById('ascii-filter').addEventListener('change', renderAsciiTable);
+    document.getElementById('ascii-char-input').addEventListener('input', (e) => {
+      const val = e.target.value;
+      if (!val) {
+        document.getElementById('ascii-dec-input').value = '';
+        document.getElementById('ascii-conv-result').textContent = '';
+        return;
+      }
+      const code = val.charCodeAt(0);
+      document.getElementById('ascii-dec-input').value = code;
+      document.getElementById('ascii-conv-result').textContent = `Hex: 0x${code.toString(16).toUpperCase().padStart(2, '0')}`;
+    });
+    document.getElementById('ascii-dec-input').addEventListener('input', (e) => {
+      const n = Number(e.target.value);
+      if (e.target.value === '' || Number.isNaN(n) || n < 0 || n > 127) {
+        document.getElementById('ascii-conv-result').textContent = '';
+        return;
+      }
+      document.getElementById('ascii-char-input').value = (n >= 32 && n < 127) ? String.fromCharCode(n) : '';
+      document.getElementById('ascii-conv-result').textContent = `Hex: 0x${n.toString(16).toUpperCase().padStart(2, '0')}`;
+    });
+    document.getElementById('btn-back-courses').addEventListener('click', () => {
+      switchMainView('courses');
+      renderTracksAndLessons();
+    });
+
+    document.getElementById('btn-continue-learning').addEventListener('click', () => {
+      const flat = allLessonsFlat();
+      const next = flat.find(l => !state.completedIds.has(l.id)) || flat[0];
+      openLesson(next.id);
+    });
+
+    document.getElementById('btn-toggle-hint').addEventListener('click', () => {
+      document.getElementById('lesson-hint-box').classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-reset-code').addEventListener('click', () => {
+      const lesson = allLessonsFlat().find(l => l.id === state.activeLessonId);
+      if (lesson && lesson.starter !== undefined) {
+        document.getElementById('lesson-code-input').value = lesson.starter;
+        showToast('Đã đặt lại code C++ ban đầu');
+      }
+    });
+
+    document.getElementById('btn-run-code').addEventListener('click', () => executeCurrentLesson(false));
+    document.getElementById('btn-submit-lesson').addEventListener('click', () => executeCurrentLesson(true));
+    document.getElementById('btn-submit-quiz').addEventListener('click', () => executeCurrentLesson(true));
+
+    document.getElementById('btn-prev-lesson').addEventListener('click', () => {
+      const flat = allLessonsFlat();
+      const idx = flat.findIndex(l => l.id === state.activeLessonId);
+      if (idx > 0) openLesson(flat[idx - 1].id);
+    });
+
+    document.getElementById('btn-next-lesson').addEventListener('click', () => {
+      const flat = allLessonsFlat();
+      const idx = flat.findIndex(l => l.id === state.activeLessonId);
+      if (idx >= 0 && idx < flat.length - 1) openLesson(flat[idx + 1].id);
+    });
+
+    document.querySelectorAll('textarea.code-editor').forEach(ta => {
+      ta.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const start = ta.selectionStart;
+          const end = ta.selectionEnd;
+          ta.value = ta.value.substring(0, start) + '  ' + ta.value.substring(end);
+          ta.selectionStart = ta.selectionEnd = start + 2;
+        }
+      });
+    });
+
+    const pgCodeEl = document.getElementById('pg-code');
+    const AUTO_PAIRS = { '(': ')', '[': ']', '{': '}', '"': '"', "'": "'" };
+    const CLOSING_SET = new Set([')', ']', '}', '"', "'"]);
+
+    pgCodeEl.addEventListener('keydown', (e) => {
+      const start = pgCodeEl.selectionStart;
+      const end = pgCodeEl.selectionEnd;
+      const val = pgCodeEl.value;
+
+      // Auto-close opening brackets/quotes
+      if (AUTO_PAIRS[e.key]) {
+        e.preventDefault();
+        const closeCh = AUTO_PAIRS[e.key];
+        const selected = val.substring(start, end);
+        pgCodeEl.value = val.substring(0, start) + e.key + selected + closeCh + val.substring(end);
+        pgCodeEl.selectionStart = pgCodeEl.selectionEnd = start + 1;
+        updatePgDiagnostics();
+        return;
+      }
+
+      // Skip over closing bracket if already present
+      if (CLOSING_SET.has(e.key) && start === end && val[start] === e.key) {
+        e.preventDefault();
+        pgCodeEl.selectionStart = pgCodeEl.selectionEnd = start + 1;
+        return;
+      }
+
+      // Smart Backspace for empty pairs like () or {}
+      if (e.key === 'Backspace' && start === end && start > 0) {
+        const prev = val[start - 1];
+        const next = val[start];
+        if (AUTO_PAIRS[prev] === next) {
+          e.preventDefault();
+          pgCodeEl.value = val.substring(0, start - 1) + val.substring(start + 1);
+          pgCodeEl.selectionStart = pgCodeEl.selectionEnd = start - 1;
+          updatePgDiagnostics();
+        }
+      }
+    });
+
+    pgCodeEl.addEventListener('input', updatePgDiagnostics);
+    pgCodeEl.addEventListener('scroll', () => {
+      document.getElementById('pg-gutter').scrollTop = pgCodeEl.scrollTop;
+    });
+
+    document.getElementById('pg-preset').addEventListener('change', (e) => {
+      pgCodeEl.value = PG_PRESETS[e.target.value];
+      runPlayground();
+    });
+    document.getElementById('pg-run').addEventListener('click', runPlayground);
+
+    pgCodeEl.value = PG_PRESETS.ch1;
+    updatePgDiagnostics();
+    renderTracksAndLessons();
+  </script>
+</body>
+</html>
